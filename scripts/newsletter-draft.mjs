@@ -1,22 +1,23 @@
 #!/usr/bin/env node
-// Create a Buttondown draft email (teaser + link) for one or more posts.
+// Create a Resend broadcast (draft, not sent) for one or more posts:
+// a short personal note, a plain link, a sign-off.
 //
 // Usage:
 //   node scripts/newsletter-draft.mjs <slug> [<slug>...]
-//   node scripts/newsletter-draft.mjs --dry-run <slug>
+//   node scripts/newsletter-draft.mjs --dry-run <slug>   (prints text, saves HTML preview)
 //
-// Env:
-//   BUTTONDOWN_API_KEY  required unless --dry-run
+// Env (not needed for --dry-run):
+//   RESEND_API_KEY, RESEND_SEGMENT_ID
 //
-// Prints a JSON array to stdout: [{ slug, title, id, url }] (url = Buttondown
-// edit page for the draft). Posts marked `draft: true` are skipped.
+// Prints a JSON array to stdout: [{ slug, title, id, url }] (url = the
+// broadcast in the Resend dashboard). Posts marked `draft: true` are skipped.
 
-import { readFile } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { FROM, SITE, emailHtml, env, escapeHtml, link, resend } from '../netlify/lib/newsletter.mjs';
 
-const SITE = 'https://miquelarranz.com';
 const POSTS_DIR = 'src/content/posts';
-const API = 'https://api.buttondown.com/v1/emails';
 
 const args = process.argv.slice(2);
 const dryRun = args.includes('--dry-run');
@@ -27,10 +28,10 @@ if (slugs.length === 0) {
   process.exit(1);
 }
 
-const apiKey = process.env.BUTTONDOWN_API_KEY;
-if (!dryRun && !apiKey) {
-  console.error('BUTTONDOWN_API_KEY is not set.');
-  process.exit(1);
+let segmentId = null;
+if (!dryRun) {
+  env('RESEND_API_KEY'); // fail early if missing
+  segmentId = env('RESEND_SEGMENT_ID');
 }
 
 /** Minimal frontmatter reader: top-level `key: value` scalars only. */
@@ -49,45 +50,63 @@ function parsePost(source) {
   return { data, body };
 }
 
-/** First real prose paragraph of the post (skips MDX imports, JSX, headings). */
+/** The post's first prose paragraph (the hook), as plain text. */
 function firstParagraph(body) {
-  const blocks = body.split(/\r?\n\s*\r?\n/).map((b) => b.trim()).filter(Boolean);
-  for (const block of blocks) {
-    if (/^(import|export)\s/.test(block)) continue;
-    if (/^[<#>`!|\-*]/.test(block)) continue;
-    return block.replace(/\s*\r?\n\s*/g, ' ');
+  for (const block of body.split(/\r?\n\s*\r?\n/)) {
+    const b = block.trim();
+    if (!b || /^(import|export)\s/.test(b) || /^[<#>`!|\-*]/.test(b)) continue;
+    return b
+      .replace(/\s*\r?\n\s*/g, ' ')
+      .replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1') // links/images → their text
+      .replace(/(\*\*|__|\*|_|`)(.+?)\1/g, '$2'); // bold/italic/code → plain
   }
   return '';
 }
 
-function buildEmail({ title, description, slug, body }) {
+// The email: "Hey there 👋", which post it is, the post's opening paragraph
+// as a hook, a plain link and a sign-off. Set `newsletter: "..."` in a post's
+// frontmatter to use your own words instead of the opening paragraph.
+function buildEmail({ title, description, newsletter, slug }, body) {
   const url = `${SITE}/writing/${slug}/`;
-  const teaser = firstParagraph(body) || description;
-  const markdown = [
-    teaser,
+  const intro = `I've just published a new post: "${title}".`;
+  const hook = newsletter || firstParagraph(body) || description;
+  const unsubscribe = '{{{RESEND_UNSUBSCRIBE_URL}}}';
+  const text = [
+    'Hey there 👋,',
     '',
-    `[Read “${title}” →](${url})`,
+    intro,
+    '',
+    hook,
+    '',
+    url,
+    '',
+    'Best,',
+    'Miquel',
+    '',
+    '---',
+    "You're receiving this email because you subscribed to new posts on miquelarranz.com.",
+    `Unsubscribe: ${unsubscribe}`,
   ].join('\n');
-  return { subject: title, body: markdown, description };
+  const html = emailHtml(
+    ['Hey there 👋,', escapeHtml(intro), escapeHtml(hook), link(url), 'Best,<br>Miquel'],
+    [
+      "You're receiving this email because you subscribed to new posts on miquelarranz.com.",
+      `Want to stop receiving these emails? You can ${link(unsubscribe, 'unsubscribe from this list')}.`,
+    ],
+  );
+  return { subject: title, text, html };
 }
 
-async function createDraft(email) {
-  const res = await fetch(API, {
-    method: 'POST',
-    headers: {
-      Authorization: `Token ${apiKey}`,
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({
-      subject: email.subject,
-      body: email.body,
-      description: email.description,
-      status: 'draft',
-    }),
+function createDraft(email, slug) {
+  // Without `send`/`scheduled_at`, Resend keeps the broadcast as a draft.
+  return resend('POST', '/broadcasts', {
+    segment_id: segmentId,
+    from: FROM,
+    subject: email.subject,
+    text: email.text,
+    html: email.html,
+    name: `New post: ${slug}`,
   });
-  const text = await res.text();
-  if (!res.ok) throw new Error(`Buttondown API ${res.status}: ${text}`);
-  return JSON.parse(text);
 }
 
 const results = [];
@@ -100,20 +119,22 @@ for (const slug of slugs) {
     continue;
   }
 
-  const email = buildEmail({ title: data.title, description: data.description, slug, body });
+  const email = buildEmail({ ...data, slug }, body);
 
   if (dryRun) {
-    console.error(`--- ${slug} ---\nSubject: ${email.subject}\n\n${email.body}\n`);
+    const preview = join(tmpdir(), `newsletter-${slug}.html`);
+    await writeFile(preview, email.html);
+    console.error(`--- ${slug} ---\nSubject: ${email.subject}\n\n${email.text}\n\nHTML preview: ${preview}\n`);
     results.push({ slug, title: data.title, id: null, url: null });
     continue;
   }
 
-  const created = await createDraft(email);
+  const created = await createDraft(email, slug);
   results.push({
     slug,
     title: data.title,
     id: created.id,
-    url: `https://buttondown.com/emails/${created.id}`,
+    url: `https://resend.com/broadcasts/${created.id}`,
   });
   console.error(`Created draft for ${slug}: ${created.id}`);
 }
