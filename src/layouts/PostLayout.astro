@@ -1,6 +1,7 @@
 ---
 import BaseLayout from './BaseLayout.astro';
 import FormattedDate from '../components/FormattedDate.astro';
+import Subscribe from '../components/Subscribe.astro';
 import { getCollection } from 'astro:content';
 
 interface Props {
@@ -52,10 +53,14 @@ const next = idx > 0 ? sorted[idx - 1] : null;
     </div>
   </article>
 
+  <div style="margin-top:4rem;padding-top:2rem;border-top:1px solid var(--color-rule);">
+    <Subscribe />
+  </div>
+
   {(prev || next) && (
     <nav
       aria-label="Post navigation"
-      style="margin-top:4rem;padding-top:2rem;border-top:1px solid var(--color-rule);display:grid;grid-template-columns:1fr 1fr;gap:1rem;"
+      style="margin-top:2.5rem;padding-top:2rem;border-top:1px solid var(--color-rule);display:grid;grid-template-columns:1fr 1fr;gap:1rem;"
     >
       <div>
         {prev && (

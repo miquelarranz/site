@@ -37,3 +37,14 @@ npx astro check  # TypeScript type check
 ## Deploy
 
 Connected to Netlify. Push to `main` = deploy. Domain: `miquelarranz.com`.
+
+## Newsletter (Buttondown)
+
+- Subscribe form: `src/components/Subscribe.astro` (username in `src/consts.ts`).
+- When a PR that **adds** a post in `src/content/posts/` is merged to `main`, the
+  `Newsletter draft` GitHub Action creates a Buttondown draft (first paragraph +
+  link) and comments on the PR with a link to edit and send it.
+- Requires the `BUTTONDOWN_API_KEY` repository secret.
+- Manual: run the workflow with slugs, or locally
+  `BUTTONDOWN_API_KEY=… node scripts/newsletter-draft.mjs <slug>`
+  (`--dry-run` to preview).
