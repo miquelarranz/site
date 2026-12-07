@@ -1,4 +1,5 @@
-// GET /api/confirm?token=… — adds the confirmed address to the Resend audience.
+// GET /api/confirm?token=… — adds the confirmed address to the newsletter
+// segment in Resend (creating the contact if needed).
 
 import { env, readToken, resend } from '../lib/newsletter.mjs';
 
@@ -10,13 +11,16 @@ export default async (req) => {
   const email = readToken(new URL(req.url).searchParams.get('token'));
   if (!email) return redirect('/subscribe/error/');
 
-  const audience = env('RESEND_AUDIENCE_ID');
+  const segment = env('RESEND_SEGMENT_ID');
   try {
-    await resend('POST', `/audiences/${audience}/contacts`, { email, unsubscribed: false });
+    await resend('POST', '/contacts', { email, unsubscribed: false, segments: [{ id: segment }] });
   } catch (err) {
-    // Already a contact (maybe unsubscribed earlier): make sure they're subscribed.
+    // Already a contact (maybe unsubscribed earlier, or added by hand):
+    // resubscribe them and make sure they're in the newsletter segment.
     try {
-      await resend('PATCH', `/audiences/${audience}/contacts/${encodeURIComponent(email)}`, { unsubscribed: false });
+      const contact = encodeURIComponent(email);
+      await resend('PATCH', `/contacts/${contact}`, { unsubscribed: false });
+      await resend('POST', `/contacts/${contact}/segments/${segment}`);
     } catch (err2) {
       console.error(err, err2);
       return redirect('/subscribe/error/');

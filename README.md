@@ -42,13 +42,15 @@ Connected to Netlify. Push to `main` = deploy. Domain: `miquelarranz.com`.
 
 - Subscribe form: `src/components/Subscribe.astro` posts to `/api/subscribe`
   (Netlify Function). It emails a confirmation link; `/api/confirm` then adds
-  the address to the Resend audience (double opt-in). Code in `netlify/`.
+  the address to the newsletter segment in Resend (double opt-in). Code in `netlify/`.
 - When a PR that **adds** a post in `src/content/posts/` is merged to `main`,
   the `Newsletter draft` GitHub Action creates a Resend broadcast draft (short
   note, plain link, sign-off) and comments on the PR with a link to send it.
 - To write the note yourself, add `newsletter: "..."` to the post's frontmatter.
-- Netlify env vars: `RESEND_API_KEY`, `RESEND_AUDIENCE_ID`, `NEWSLETTER_SECRET`
-  (any long random string). GitHub secrets: `RESEND_API_KEY`, `RESEND_AUDIENCE_ID`.
+- Netlify env vars: `RESEND_API_KEY`, `RESEND_SEGMENT_ID`, `NEWSLETTER_SECRET`
+  (any long random string). GitHub secrets: `RESEND_API_KEY`, `RESEND_SEGMENT_ID`.
+- Before sending a broadcast to everyone, use **Test email** in Resend's
+  broadcast editor to send it only to yourself.
 - Sender is set in `netlify/lib/newsletter.mjs` (`FROM`); its domain must be
   verified in Resend.
 - Manual: run the workflow with slugs, or locally

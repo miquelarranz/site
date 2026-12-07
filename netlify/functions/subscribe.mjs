@@ -1,7 +1,7 @@
 // POST /api/subscribe — sends a confirmation email (double opt-in).
-// The address is only added to the Resend audience once the link is clicked.
+// The address is only added to the newsletter segment once the link is clicked.
 
-import { FROM, SITE, isEmail, makeToken, resend } from '../lib/newsletter.mjs';
+import { FROM, SITE, emailHtml, isEmail, link as a, makeToken, resend } from '../lib/newsletter.mjs';
 
 export const config = { path: '/api/subscribe' };
 
@@ -19,7 +19,7 @@ export default async (req) => {
 
   const link = `${SITE}/api/confirm?token=${encodeURIComponent(makeToken(email))}`;
   const text = [
-    'Hi,',
+    'Hey,',
     '',
     'Thanks for subscribing to new posts from miquelarranz.com. Please confirm by opening this link:',
     '',
@@ -30,9 +30,19 @@ export default async (req) => {
     'Cheers,',
     'Miquel',
   ].join('\n');
+  const html = emailHtml(
+    [
+      'Hey,',
+      'Thanks for subscribing to new posts from miquelarranz.com. Please confirm by clicking the link below:',
+      a(link, 'Confirm my subscription'),
+      "If this wasn't you, just ignore this email and nothing will happen.",
+      'Cheers,<br>Miquel',
+    ],
+    ["You're receiving this email because this address was entered on miquelarranz.com."],
+  );
 
   try {
-    await resend('POST', '/emails', { from: FROM, to: [email], subject: 'Confirm your subscription', text });
+    await resend('POST', '/emails', { from: FROM, to: [email], subject: 'Confirm your subscription', text, html });
   } catch (err) {
     console.error(err);
     return redirect('/subscribe/error/');

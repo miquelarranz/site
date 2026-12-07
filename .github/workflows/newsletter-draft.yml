@@ -68,7 +68,7 @@ jobs:
         if: steps.posts.outputs.slugs != ''
         env:
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
-          RESEND_AUDIENCE_ID: ${{ secrets.RESEND_AUDIENCE_ID }}
+          RESEND_SEGMENT_ID: ${{ secrets.RESEND_SEGMENT_ID }}
           SLUGS: ${{ steps.posts.outputs.slugs }}
         run: |
           # shellcheck disable=SC2086

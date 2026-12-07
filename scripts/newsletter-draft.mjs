@@ -4,17 +4,18 @@
 //
 // Usage:
 //   node scripts/newsletter-draft.mjs <slug> [<slug>...]
-//   node scripts/newsletter-draft.mjs --dry-run <slug>
+//   node scripts/newsletter-draft.mjs --dry-run <slug>   (prints text, saves HTML preview)
 //
 // Env (not needed for --dry-run):
-//   RESEND_API_KEY, RESEND_AUDIENCE_ID
+//   RESEND_API_KEY, RESEND_SEGMENT_ID
 //
 // Prints a JSON array to stdout: [{ slug, title, id, url }] (url = the
 // broadcast in the Resend dashboard). Posts marked `draft: true` are skipped.
 
-import { readFile } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { FROM, SITE, env, resend } from '../netlify/lib/newsletter.mjs';
+import { FROM, SITE, emailHtml, env, escapeHtml, link, resend } from '../netlify/lib/newsletter.mjs';
 
 const POSTS_DIR = 'src/content/posts';
 
@@ -27,10 +28,10 @@ if (slugs.length === 0) {
   process.exit(1);
 }
 
-let audienceId = null;
+let segmentId = null;
 if (!dryRun) {
   env('RESEND_API_KEY'); // fail early if missing
-  audienceId = env('RESEND_AUDIENCE_ID');
+  segmentId = env('RESEND_SEGMENT_ID');
 }
 
 /** Minimal frontmatter reader: top-level `key: value` scalars only. */
@@ -56,7 +57,7 @@ function buildEmail({ title, description, newsletter, slug }) {
   const note = newsletter || `I've just published a new post, "${title}". ${description}`;
   const unsubscribe = '{{{RESEND_UNSUBSCRIBE_URL}}}';
   const text = [
-    'Hi,',
+    'Hey,',
     '',
     note,
     '',
@@ -65,28 +66,24 @@ function buildEmail({ title, description, newsletter, slug }) {
     'Cheers,',
     'Miquel',
     '',
-    '--',
+    '---',
+    "You're receiving this email because you subscribed to new posts on miquelarranz.com.",
     `Unsubscribe: ${unsubscribe}`,
   ].join('\n');
-  // Same content as bare HTML (no styling) for clients that prefer it.
-  const html = [
-    '<p>Hi,</p>',
-    `<p>${escapeHtml(note)}</p>`,
-    `<p><a href="${url}">${url}</a></p>`,
-    '<p>Cheers,<br>Miquel</p>',
-    `<p style="color:#888;font-size:12px;">--<br><a href="${unsubscribe}" style="color:#888;">Unsubscribe</a></p>`,
-  ].join('\n');
+  const html = emailHtml(
+    ['Hey,', escapeHtml(note), link(url), 'Cheers,<br>Miquel'],
+    [
+      "You're receiving this email because you subscribed to new posts on miquelarranz.com.",
+      `Want to stop receiving these emails? You can ${link(unsubscribe, 'unsubscribe from this list')}.`,
+    ],
+  );
   return { subject: title, text, html };
-}
-
-function escapeHtml(s) {
-  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
 function createDraft(email, slug) {
   // Without `send`/`scheduled_at`, Resend keeps the broadcast as a draft.
   return resend('POST', '/broadcasts', {
-    audience_id: audienceId,
+    segment_id: segmentId,
     from: FROM,
     subject: email.subject,
     text: email.text,
@@ -108,7 +105,9 @@ for (const slug of slugs) {
   const email = buildEmail({ ...data, slug });
 
   if (dryRun) {
-    console.error(`--- ${slug} ---\nSubject: ${email.subject}\n\n${email.text}\n`);
+    const preview = join(tmpdir(), `newsletter-${slug}.html`);
+    await writeFile(preview, email.html);
+    console.error(`--- ${slug} ---\nSubject: ${email.subject}\n\n${email.text}\n\nHTML preview: ${preview}\n`);
     results.push({ slug, title: data.title, id: null, url: null });
     continue;
   }

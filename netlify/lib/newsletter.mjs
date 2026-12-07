@@ -59,3 +59,36 @@ export function readToken(token) {
 }
 
 export const isEmail = (s) => typeof s === 'string' && s.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s);
+
+export function escapeHtml(s) {
+  return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+const FONT = "-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif";
+const P = 'margin:0 0 20px;';
+
+/** A plain link, displayed without the https:// prefix. */
+export const link = (url, label = url.replace(/^https?:\/\//, '').replace(/\/$/, '')) =>
+  `<a href="${escapeHtml(url)}" style="color:#2563eb;text-decoration:underline;">${escapeHtml(label)}</a>`;
+
+/**
+ * Minimal personal-letter email: system sans-serif text, no header or logo,
+ * a thin rule and a small grey footer. Paragraphs and footer lines are HTML.
+ */
+export function emailHtml(paragraphs, footer) {
+  const body = paragraphs.map((p) => `<p style="${P}">${p}</p>`).join('\n');
+  const foot = footer.map((p) => `<p style="margin:0 0 12px;">${p}</p>`).join('\n');
+  return `<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"></head>
+<body style="margin:0;padding:0;background:#ffffff;">
+<div style="max-width:560px;margin:0 auto;padding:32px 24px;font-family:${FONT};font-size:16px;line-height:1.6;color:#1a1a1a;">
+${body}
+<hr style="border:none;border-top:1px solid #e5e5e5;margin:40px 0 24px;">
+<div style="font-size:13px;line-height:1.5;color:#666666;">
+${foot}
+</div>
+</div>
+</body>
+</html>`;
+}
