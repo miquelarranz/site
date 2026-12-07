@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Create a Buttondown draft email (teaser + link) for one or more posts.
+// Create a Buttondown draft email (short note + link) for one or more posts.
 //
 // Usage:
 //   node scripts/newsletter-draft.mjs <slug> [<slug>...]
@@ -49,26 +49,22 @@ function parsePost(source) {
   return { data, body };
 }
 
-/** First real prose paragraph of the post (skips MDX imports, JSX, headings). */
-function firstParagraph(body) {
-  const blocks = body.split(/\r?\n\s*\r?\n/).map((b) => b.trim()).filter(Boolean);
-  for (const block of blocks) {
-    if (/^(import|export)\s/.test(block)) continue;
-    if (/^[<#>`!|\-*]/.test(block)) continue;
-    return block.replace(/\s*\r?\n\s*/g, ' ');
-  }
-  return '';
-}
-
-function buildEmail({ title, description, slug, body }) {
+// The email: a short personal note, a plain link, a sign-off.
+// Set `newsletter: "..."` in a post's frontmatter to write the note yourself.
+function buildEmail({ title, description, newsletter, slug }) {
   const url = `${SITE}/writing/${slug}/`;
-  const teaser = firstParagraph(body) || description;
-  const markdown = [
-    teaser,
+  const note = newsletter || `I've just published a new post, "${title}". ${description}`;
+  const text = [
+    'Hi,',
     '',
-    `[Read “${title}” →](${url})`,
+    note,
+    '',
+    url,
+    '',
+    'Cheers,',
+    'Miquel',
   ].join('\n');
-  return { subject: title, body: markdown, description };
+  return { subject: title, body: text, description };
 }
 
 async function createDraft(email) {
@@ -93,14 +89,14 @@ async function createDraft(email) {
 const results = [];
 for (const slug of slugs) {
   const source = await readFile(join(POSTS_DIR, `${slug}.mdx`), 'utf8');
-  const { data, body } = parsePost(source);
+  const { data } = parsePost(source);
 
   if (data.draft === 'true') {
     console.error(`Skipping ${slug}: marked as draft.`);
     continue;
   }
 
-  const email = buildEmail({ title: data.title, description: data.description, slug, body });
+  const email = buildEmail({ ...data, slug });
 
   if (dryRun) {
     console.error(`--- ${slug} ---\nSubject: ${email.subject}\n\n${email.body}\n`);

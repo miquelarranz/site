@@ -42,8 +42,9 @@ Connected to Netlify. Push to `main` = deploy. Domain: `miquelarranz.com`.
 
 - Subscribe form: `src/components/Subscribe.astro` (username in `src/consts.ts`).
 - When a PR that **adds** a post in `src/content/posts/` is merged to `main`, the
-  `Newsletter draft` GitHub Action creates a Buttondown draft (first paragraph +
-  link) and comments on the PR with a link to edit and send it.
+  `Newsletter draft` GitHub Action creates a Buttondown draft (short note, plain
+  link, sign-off) and comments on the PR with a link to edit and send it.
+- To write the note yourself, add `newsletter: "..."` to the post's frontmatter.
 - Requires the `BUTTONDOWN_API_KEY` repository secret.
 - Manual: run the workflow with slugs, or locally
   `BUTTONDOWN_API_KEY=… node scripts/newsletter-draft.mjs <slug>`
