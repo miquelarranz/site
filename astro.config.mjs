@@ -6,7 +6,7 @@ import remarkSimplePlantUML from '@akebifiky/remark-simple-plantuml';
 
 export default defineConfig({
   site: 'https://miquelarranz.com',
-  integrations: [mdx(), sitemap()],
+  integrations: [mdx(), sitemap({ filter: (page) => !page.includes('/subscribe/') })],
   vite: {
     plugins: [tailwindcss()],
   },

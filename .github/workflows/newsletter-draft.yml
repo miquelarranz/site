@@ -1,7 +1,7 @@
 name: Newsletter draft
 
-# When a PR that adds a new post is merged into main, create a Buttondown
-# draft (teaser + link) and comment on the PR with a link to review & send it.
+# When a PR that adds a new post is merged into main, create a Resend
+# broadcast draft (note + link) and comment on the PR with a link to review & send it.
 # Can also be run by hand for specific slugs (e.g. a post that went from
 # `draft: true` to published in a later PR).
 
@@ -63,11 +63,12 @@ jobs:
           echo "Posts: ${slugs:-none}"
           echo "slugs=$slugs" >> "$GITHUB_OUTPUT"
 
-      - name: Create Buttondown drafts
+      - name: Create Resend broadcast drafts
         id: drafts
         if: steps.posts.outputs.slugs != ''
         env:
-          BUTTONDOWN_API_KEY: ${{ secrets.BUTTONDOWN_API_KEY }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          RESEND_AUDIENCE_ID: ${{ secrets.RESEND_AUDIENCE_ID }}
           SLUGS: ${{ steps.posts.outputs.slugs }}
         run: |
           # shellcheck disable=SC2086
@@ -80,7 +81,7 @@ jobs:
           body=$(node -e '
             const drafts = JSON.parse(require("fs").readFileSync("drafts.json", "utf8"));
             if (!drafts.length) process.exit(0);
-            const lines = drafts.map(d => `- **${d.title}** → [edit & send in Buttondown](${d.url})`);
+            const lines = drafts.map(d => `- **${d.title}** → [review & send in Resend](${d.url})`);
             console.log([
               process.env.MARKER,
               "📬 Newsletter draft ready",

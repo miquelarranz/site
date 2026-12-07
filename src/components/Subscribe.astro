@@ -1,14 +1,12 @@
 ---
-// Newsletter signup. Posts straight to Buttondown's embed endpoint: no
-// backend, no third-party script. Buttondown handles double opt-in.
-import { BUTTONDOWN_USERNAME } from '../consts';
+// Newsletter signup. Posts to the Netlify Function at /api/subscribe, which
+// emails a confirmation link (double opt-in) and then adds the address to Resend.
 
 interface Props {
   heading?: string;
 }
 
 const { heading = 'Get new posts by email' } = Astro.props;
-const action = `https://buttondown.com/api/emails/embed-subscribe/${BUTTONDOWN_USERNAME}`;
 ---
 
 <section class="subscribe" aria-labelledby="subscribe-heading">
@@ -16,7 +14,7 @@ const action = `https://buttondown.com/api/emails/embed-subscribe/${BUTTONDOWN_U
   <p class="subscribe-copy">
     One short email when something new is out. Nothing else. Unsubscribe anytime.
   </p>
-  <form action={action} method="post" target="_blank" class="subscribe-form">
+  <form action="/api/subscribe" method="post" class="subscribe-form">
     <label for="subscribe-email" class="sr-only">Email address</label>
     <input
       id="subscribe-email"
@@ -27,7 +25,9 @@ const action = `https://buttondown.com/api/emails/embed-subscribe/${BUTTONDOWN_U
       placeholder="you@example.com"
       class="subscribe-input"
     />
-    <input type="hidden" name="tag" value="site" />
+    <div class="hp" aria-hidden="true">
+      <label>Leave this empty <input type="text" name="website" tabindex="-1" autocomplete="off" /></label>
+    </div>
     <button type="submit" class="mono subscribe-button">Subscribe</button>
   </form>
 </section>
@@ -91,6 +91,10 @@ const action = `https://buttondown.com/api/emails/embed-subscribe/${BUTTONDOWN_U
   .subscribe-button:focus-visible {
     outline: 2px solid var(--color-accent);
     outline-offset: 2px;
+  }
+  .hp {
+    position: absolute;
+    left: -10000px;
   }
   .sr-only {
     position: absolute;
