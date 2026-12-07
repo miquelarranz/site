@@ -1,0 +1,97 @@
+name: Newsletter draft
+
+# When a PR that adds a new post is merged into main, create a Buttondown
+# draft (teaser + link) and comment on the PR with a link to review & send it.
+# Can also be run by hand for specific slugs (e.g. a post that went from
+# `draft: true` to published in a later PR).
+
+on:
+  pull_request:
+    types: [closed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      slugs:
+        description: 'Space-separated post slugs (e.g. my-new-post)'
+        required: true
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: newsletter-draft-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: false
+
+jobs:
+  draft:
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.merged == true
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PR: ${{ github.event.pull_request.number }}
+      MARKER: '<!-- newsletter-draft -->'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.merge_commit_sha || github.sha }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Find new posts
+        id: posts
+        env:
+          INPUT_SLUGS: ${{ inputs.slugs }}
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            slugs="$INPUT_SLUGS"
+          else
+            # Skip if this PR was already handled (e.g. a re-run).
+            if gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments?per_page=100" \
+                 --jq '.[].body' | grep -qF "$MARKER"; then
+              echo "Draft already created for this PR, skipping."
+              echo "slugs=" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            slugs=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR/files?per_page=100" \
+              --jq '.[] | select(.status == "added") | .filename
+                    | select(test("^src/content/posts/[^/]+\\.mdx$"))
+                    | sub("^src/content/posts/"; "") | sub("\\.mdx$"; "")' | tr '\n' ' ')
+          fi
+          echo "Posts: ${slugs:-none}"
+          echo "slugs=$slugs" >> "$GITHUB_OUTPUT"
+
+      - name: Create Buttondown drafts
+        id: drafts
+        if: steps.posts.outputs.slugs != ''
+        env:
+          BUTTONDOWN_API_KEY: ${{ secrets.BUTTONDOWN_API_KEY }}
+          SLUGS: ${{ steps.posts.outputs.slugs }}
+        run: |
+          # shellcheck disable=SC2086
+          node scripts/newsletter-draft.mjs $SLUGS > drafts.json
+          cat drafts.json
+
+      - name: Report
+        if: steps.posts.outputs.slugs != ''
+        run: |
+          body=$(node -e '
+            const drafts = JSON.parse(require("fs").readFileSync("drafts.json", "utf8"));
+            if (!drafts.length) process.exit(0);
+            const lines = drafts.map(d => `- **${d.title}** → [edit & send in Buttondown](${d.url})`);
+            console.log([
+              process.env.MARKER,
+              "📬 Newsletter draft ready",
+              "",
+              ...lines,
+              "",
+              "Give Netlify a minute to deploy before sending, so the link works.",
+            ].join("\n"));
+          ')
+          [ -z "$body" ] && { echo "No drafts created."; exit 0; }
+          echo "$body" >> "$GITHUB_STEP_SUMMARY"
+          if [ -n "$PR" ]; then
+            gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments" -f body="$body" > /dev/null
+          fi
