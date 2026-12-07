@@ -4,7 +4,7 @@
 import { createHmac, timingSafeEqual } from 'node:crypto';
 
 export const SITE = 'https://miquelarranz.com';
-export const FROM = 'Miquel Arranz <miquel@miquelarranz.com>';
+export const FROM = 'Miquel Arranz <newsletter@miquelarranz.com>';
 const RESEND = 'https://api.resend.com';
 const TOKEN_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
 
