@@ -11,6 +11,8 @@ const posts = defineCollection({
     updatedDate: z.coerce.date().optional(),
     draft: z.boolean().default(false),
     tags: z.array(z.string()).optional(),
+    // Optional personal note for the newsletter email (see scripts/newsletter-draft.mjs).
+    newsletter: z.string().optional(),
   }),
 });
 
