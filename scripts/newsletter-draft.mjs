@@ -50,20 +50,37 @@ function parsePost(source) {
   return { data, body };
 }
 
-// The email: a short personal note, a plain link, a sign-off.
-// Set `newsletter: "..."` in a post's frontmatter to write the note yourself.
-function buildEmail({ title, description, newsletter, slug }) {
+/** The post's first prose paragraph (the hook), as plain text. */
+function firstParagraph(body) {
+  for (const block of body.split(/\r?\n\s*\r?\n/)) {
+    const b = block.trim();
+    if (!b || /^(import|export)\s/.test(b) || /^[<#>`!|\-*]/.test(b)) continue;
+    return b
+      .replace(/\s*\r?\n\s*/g, ' ')
+      .replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1') // links/images → their text
+      .replace(/(\*\*|__|\*|_|`)(.+?)\1/g, '$2'); // bold/italic/code → plain
+  }
+  return '';
+}
+
+// The email: "Hey there 👋", which post it is, the post's opening paragraph
+// as a hook, a plain link and a sign-off. Set `newsletter: "..."` in a post's
+// frontmatter to use your own words instead of the opening paragraph.
+function buildEmail({ title, description, newsletter, slug }, body) {
   const url = `${SITE}/writing/${slug}/`;
-  const note = newsletter || `I've just published a new post, "${title}". ${description}`;
+  const intro = `I've just published a new post: "${title}".`;
+  const hook = newsletter || firstParagraph(body) || description;
   const unsubscribe = '{{{RESEND_UNSUBSCRIBE_URL}}}';
   const text = [
-    'Hey,',
+    'Hey there 👋,',
     '',
-    note,
+    intro,
+    '',
+    hook,
     '',
     url,
     '',
-    'Cheers,',
+    'Best,',
     'Miquel',
     '',
     '---',
@@ -71,7 +88,7 @@ function buildEmail({ title, description, newsletter, slug }) {
     `Unsubscribe: ${unsubscribe}`,
   ].join('\n');
   const html = emailHtml(
-    ['Hey,', escapeHtml(note), link(url), 'Cheers,<br>Miquel'],
+    ['Hey there 👋,', escapeHtml(intro), escapeHtml(hook), link(url), 'Best,<br>Miquel'],
     [
       "You're receiving this email because you subscribed to new posts on miquelarranz.com.",
       `Want to stop receiving these emails? You can ${link(unsubscribe, 'unsubscribe from this list')}.`,
@@ -95,14 +112,14 @@ function createDraft(email, slug) {
 const results = [];
 for (const slug of slugs) {
   const source = await readFile(join(POSTS_DIR, `${slug}.mdx`), 'utf8');
-  const { data } = parsePost(source);
+  const { data, body } = parsePost(source);
 
   if (data.draft === 'true') {
     console.error(`Skipping ${slug}: marked as draft.`);
     continue;
   }
 
-  const email = buildEmail({ ...data, slug });
+  const email = buildEmail({ ...data, slug }, body);
 
   if (dryRun) {
     const preview = join(tmpdir(), `newsletter-${slug}.html`);

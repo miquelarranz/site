@@ -19,7 +19,7 @@ export default async (req) => {
 
   const link = `${SITE}/api/confirm?token=${encodeURIComponent(makeToken(email))}`;
   const text = [
-    'Hey,',
+    'Hey there 👋,',
     '',
     'Thanks for subscribing to new posts from miquelarranz.com. Please confirm by opening this link:',
     '',
@@ -27,16 +27,16 @@ export default async (req) => {
     '',
     "If this wasn't you, just ignore this email and nothing will happen.",
     '',
-    'Cheers,',
+    'Best,',
     'Miquel',
   ].join('\n');
   const html = emailHtml(
     [
-      'Hey,',
+      'Hey there 👋,',
       'Thanks for subscribing to new posts from miquelarranz.com. Please confirm by clicking the link below:',
       a(link, 'Confirm my subscription'),
       "If this wasn't you, just ignore this email and nothing will happen.",
-      'Cheers,<br>Miquel',
+      'Best,<br>Miquel',
     ],
     ["You're receiving this email because this address was entered on miquelarranz.com."],
   );
