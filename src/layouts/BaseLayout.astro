@@ -82,7 +82,32 @@ const navLinks = [
         <span class="mono" style="color:var(--color-muted);font-size:0.75rem;">
           © {new Date().getFullYear()} Miquel Arranz
         </span>
+        <a
+          href="/rss.xml"
+          class="mono"
+          data-goatcounter-click="rss"
+          data-goatcounter-title="RSS link"
+          style="float:right;color:var(--color-muted);font-size:0.75rem;"
+        >RSS</a>
       </div>
     </footer>
+    <!-- Outbound link clicks -> GoatCounter event "outbound" (no-op if GoatCounter is blocked) -->
+    <script is:inline>
+      (function () {
+        function track(e) {
+          try {
+            var a = e.target.closest && e.target.closest('main a[href]');
+            if (!a || (e.type === 'auxclick' && e.button !== 1)) return;
+            var u = new URL(a.href, location.href);
+            if (!/^https?:$/.test(u.protocol) || u.hostname === location.hostname) return;
+            if (window.goatcounter && window.goatcounter.count) {
+              window.goatcounter.count({ event: true, path: 'outbound', title: u.href });
+            }
+          } catch (_) {}
+        }
+        document.addEventListener('click', track);
+        document.addEventListener('auxclick', track);
+      })();
+    </script>
   </body>
 </html>
