@@ -92,3 +92,19 @@ ${foot}
 </body>
 </html>`;
 }
+
+export const redirect = (path) => new Response(null, { status: 303, headers: { Location: path } });
+
+/**
+ * Wrap a function handler so any unexpected error (missing env var, Resend
+ * down, …) is logged for Netlify's function logs and the visitor lands on the
+ * friendly error page instead of Netlify's crash page.
+ */
+export const safely = (handler) => async (req) => {
+  try {
+    return await handler(req);
+  } catch (err) {
+    console.error(err);
+    return redirect('/subscribe/error/');
+  }
+};
