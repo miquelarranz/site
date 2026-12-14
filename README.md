@@ -50,7 +50,9 @@ Connected to Netlify. Push to `main` = deploy. Domain: `miquelarranz.com`.
   frontmatter to use your own words instead. Edit or send the draft in Resend's
   Broadcasts editor.
 - Netlify env vars: `RESEND_API_KEY`, `RESEND_SEGMENT_ID`, `NEWSLETTER_SECRET`
-  (any long random string). GitHub secrets: `RESEND_API_KEY`, `RESEND_SEGMENT_ID`.
+  (any long random string), plus the Cloudflare Turnstile bot check:
+  `PUBLIC_TURNSTILE_SITE_KEY` (used at build time) and `TURNSTILE_SECRET_KEY`.
+  Without them the form works but has no bot check beyond the honeypot. GitHub secrets: `RESEND_API_KEY`, `RESEND_SEGMENT_ID`.
 - Before sending a broadcast to everyone, use **Test email** in Resend's
   broadcast editor to send it only to yourself.
 - Sender is set in `netlify/lib/newsletter.mjs` (`FROM`); its domain must be

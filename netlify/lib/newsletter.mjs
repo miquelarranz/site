@@ -58,7 +58,32 @@ export function readToken(token) {
   }
 }
 
-export const isEmail = (s) => typeof s === 'string' && s.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s);
+/**
+ * Check a Cloudflare Turnstile token. Returns true when it is valid.
+ * If TURNSTILE_SECRET_KEY is not set the check is skipped (with a warning),
+ * so the form keeps working until the keys are configured.
+ */
+export async function passesTurnstile(token, ip) {
+  const secret = process.env.TURNSTILE_SECRET_KEY;
+  if (!secret) {
+    console.warn('TURNSTILE_SECRET_KEY is not set: skipping bot check');
+    return true;
+  }
+  if (!token) return false;
+  const body = new URLSearchParams({ secret, response: String(token) });
+  if (ip) body.set('remoteip', ip);
+  try {
+    const res = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', { method: 'POST', body });
+    const data = await res.json();
+    if (!data.success) console.warn('Turnstile rejected signup', data['error-codes']);
+    return data.success === true;
+  } catch (err) {
+    console.error('Turnstile verification failed', err);
+    return false;
+  }
+}
+
+export const isEmail =(s) => typeof s === 'string' && s.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s);
 
 export function escapeHtml(s) {
   return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
