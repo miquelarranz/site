@@ -7,6 +7,10 @@ interface Props {
 }
 
 const { heading = 'Get new posts by email' } = Astro.props;
+
+// Cloudflare Turnstile (bot check). The site key is public and baked in at
+// build time; without it the widget is left out and the form works as before.
+const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
 ---
 
 <section class="subscribe" aria-labelledby="subscribe-heading">
@@ -29,8 +33,21 @@ const { heading = 'Get new posts by email' } = Astro.props;
       <label>Leave this empty <input type="text" name="website" tabindex="-1" autocomplete="off" /></label>
     </div>
     <button type="submit" class="mono subscribe-button" data-goatcounter-click="subscribe-submit" data-goatcounter-title="Subscribe form submit">Subscribe</button>
+    {
+      turnstileSiteKey && (
+        <div
+          class="cf-turnstile subscribe-turnstile"
+          data-sitekey={turnstileSiteKey}
+          data-appearance="interaction-only"
+          data-theme="auto"
+          data-action="subscribe"
+        />
+      )
+    }
   </form>
 </section>
+
+{turnstileSiteKey && <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>}
 
 <style>
   .subscribe-heading {
@@ -91,6 +108,9 @@ const { heading = 'Get new posts by email' } = Astro.props;
   .subscribe-button:focus-visible {
     outline: 2px solid var(--color-accent);
     outline-offset: 2px;
+  }
+  .subscribe-turnstile {
+    flex-basis: 100%;
   }
   .hp {
     position: absolute;

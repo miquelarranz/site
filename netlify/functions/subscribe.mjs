@@ -1,7 +1,18 @@
 // POST /api/subscribe — sends a confirmation email (double opt-in).
 // The address is only added to the newsletter segment once the link is clicked.
 
-import { FROM, SITE, emailHtml, isEmail, link as a, makeToken, redirect, resend, safely } from '../lib/newsletter.mjs';
+import {
+  FROM,
+  SITE,
+  emailHtml,
+  isEmail,
+  link as a,
+  makeToken,
+  passesTurnstile,
+  redirect,
+  resend,
+  safely,
+} from '../lib/newsletter.mjs';
 
 export const config = { path: '/api/subscribe' };
 
@@ -14,6 +25,14 @@ export default safely(async (req) => {
 
   const email = String(form.get('email') || '').trim().toLowerCase();
   if (!isEmail(email)) return redirect('/subscribe/error/');
+
+  // Bot check (Cloudflare Turnstile). Bots were submitting real people's
+  // addresses ("subscription bombing"), burning the Resend quota and
+  // emailing strangers. A real person who fails lands on the "try again" page.
+  const ip = req.headers.get('x-nf-client-connection-ip') || undefined;
+  if (!(await passesTurnstile(form.get('cf-turnstile-response'), ip))) {
+    return redirect('/subscribe/error/');
+  }
 
   const link = `${SITE}/api/confirm?token=${encodeURIComponent(makeToken(email))}`;
   const text = [
