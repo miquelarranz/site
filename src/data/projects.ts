@@ -33,6 +33,7 @@ export const projects: Project[] = [
       'A coffee log for the bags I buy and the V60 and espresso brews I make, keeping the best recipe for each.',
     labels: ['Astro', 'TypeScript', 'Postgres'],
     image: '/images/brew.png',
+    url: 'https://brew.miquelarranz.com',
     repo: 'https://github.com/miquelarranz/brew',
   },
 ];
