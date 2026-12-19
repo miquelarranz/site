@@ -14,6 +14,7 @@ interface Props {
 
 const { title, description, ogImage, type, pubDate, wide } = Astro.props;
 const currentPath = Astro.url.pathname;
+const wideStyle = wide ? 'max-width:calc(1120px + 3rem);' : '';
 
 const navLinks = [
   { href: '/', label: 'writing' },
@@ -37,7 +38,7 @@ const navLinks = [
     <a href="#main" class="skip-link">Skip to content</a>
 
     <header style="padding-block:1.75rem 0;">
-      <div class="container" style="display:flex;align-items:baseline;justify-content:space-between;gap:1rem;flex-wrap:wrap;">
+      <div class="container" style={`display:flex;align-items:baseline;justify-content:space-between;gap:1rem;flex-wrap:wrap;${wideStyle}`}>
         <a
           href="/"
           style="font-family:var(--font-serif);font-size:1rem;text-decoration:none;font-weight:400;color:var(--color-text);"
@@ -64,7 +65,7 @@ const navLinks = [
     </header>
 
     <main id="main" style="flex:1;padding-block:2.5rem 3rem;">
-      <div class="container" style={wide ? 'max-width:calc(1120px + 3rem);' : undefined}>
+      <div class="container" style={wideStyle || undefined}>
         <slot />
       </div>
     </main>
@@ -80,7 +81,7 @@ const navLinks = [
       padding:0.875rem 0;
       z-index:10;
     ">
-      <div class="container">
+      <div class="container" style={wideStyle || undefined}>
         <span class="mono" style="color:var(--color-muted);font-size:0.75rem;">
           © {new Date().getFullYear()} Miquel Arranz
         </span>
