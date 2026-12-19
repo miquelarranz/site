@@ -3,6 +3,7 @@
 
 import {
   FROM,
+  REPLY_TO,
   SITE,
   emailHtml,
   isEmail,
@@ -58,6 +59,6 @@ export default safely(async (req) => {
     ["You're receiving this email because this address was entered on miquelarranz.com."],
   );
 
-  await resend('POST', '/emails', { from: FROM, to: [email], subject: 'Confirm your subscription', text, html });
+  await resend('POST', '/emails', { from: FROM, reply_to: REPLY_TO, to: [email], subject: 'Confirm your subscription', text, html });
   return redirect('/subscribe/check-email/');
 });

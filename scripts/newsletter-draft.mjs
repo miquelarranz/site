@@ -15,7 +15,7 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { FROM, SITE, emailHtml, env, escapeHtml, link, resend } from '../netlify/lib/newsletter.mjs';
+import { FROM, REPLY_TO, SITE, emailHtml, env, escapeHtml, link, resend } from '../netlify/lib/newsletter.mjs';
 
 const POSTS_DIR = 'src/content/posts';
 
@@ -102,6 +102,7 @@ function createDraft(email, slug) {
   return resend('POST', '/broadcasts', {
     segment_id: segmentId,
     from: FROM,
+    reply_to: REPLY_TO,
     subject: email.subject,
     text: email.text,
     html: email.html,
