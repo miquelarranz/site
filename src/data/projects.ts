@@ -15,7 +15,7 @@ export const projects: Project[] = [
     name: 'Week',
     description:
       'An app I use day to day to organize my tasks, based on the Eisenhower matrix.',
-    labels: ['Go', 'MCP'],
+    labels: ['TypeScript', 'MCP'],
     image: '/images/week.png',
     repo: 'https://github.com/miquelarranz/week',
   },
