@@ -1,0 +1,82 @@
+---
+import type { Project } from '../data/projects';
+
+type Props = Project;
+const { name, description, labels, image, url, repo } = Astro.props;
+---
+
+<article class="project-row">
+  <div class="project-media">
+    {image
+      ? <img src={image} alt={`${name} screenshot`} loading="lazy" />
+      : <div class="project-placeholder" role="img" aria-label={`${name} screenshot unavailable`}>No screenshot</div>}
+  </div>
+  <div class="project-body">
+    <h2>{name}</h2>
+    <p>{description}</p>
+    {labels.length > 0 && (
+      <ul class="project-labels mono" aria-label="Technologies">
+        {labels.map((l) => <li>{l}</li>)}
+      </ul>
+    )}
+    {(url || repo) && (
+      <p class="project-links mono">
+        {url && <a href={url} rel="noopener noreferrer" target="_blank">Visit</a>}
+        {repo && <a href={repo} rel="noopener noreferrer" target="_blank">GitHub</a>}
+      </p>
+    )}
+  </div>
+</article>
+
+<style>
+  .project-row {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+    align-items: center;
+    padding-block: 2rem;
+    border-top: 1px solid var(--color-rule);
+  }
+  .project-media img,
+  .project-placeholder {
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    border: 1px solid var(--color-rule);
+    border-radius: 6px;
+    display: block;
+  }
+  .project-placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--color-muted);
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    background: color-mix(in srgb, var(--color-rule) 50%, transparent);
+  }
+  h2 { margin: 0 0 0.5rem; font-size: 1.5rem; font-weight: 400; }
+  p { margin: 0 0 1rem; }
+  .project-labels {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 1rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    font-size: 0.75rem;
+  }
+  .project-labels li {
+    color: var(--color-muted);
+    border: 1px solid var(--color-rule);
+    border-radius: 999px;
+    padding: 0 0.625rem;
+  }
+  .project-links { display: flex; gap: 1.25rem; font-size: 0.8125rem; margin: 0; }
+  .project-links a { color: var(--color-accent); }
+
+  @media (min-width: 48rem) {
+    .project-row { grid-template-columns: 1.2fr 1fr; gap: 3rem; }
+    .project-row:nth-child(even) .project-media { order: 2; }
+  }
+</style>
