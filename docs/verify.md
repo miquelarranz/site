@@ -43,9 +43,10 @@ npx astro check     # TypeScript / Astro type check
 
 There is no lint or test script.
 
-### Known issue (seen 2026-12-19)
+### Gotchas
 
-On a fresh `npm ci` of `main`, `dev`, `build` and `astro check` all failed with `Tsconfig not found astro/tsconfigs/strict`, although `node_modules/astro/tsconfigs/strict.json` exists. The dev server then exits with "Dev server process exited before becoming ready"; the real error is in `.astro/dev.log`. This was not fixed here. If you hit it, the guide below cannot be followed until it is resolved.
+- **Nested git worktrees.** A checkout under another checkout's `.claude/worktrees/` (here `/home/miquelarranz/code/site/.claude/worktrees/<name>`) fails `dev`, `build` and `astro check` with `Tsconfig not found astro/tsconfigs/strict`. Vite also reads the parent checkout's `tsconfig.json`, and that checkout has no `node_modules`. The same commit builds fine in a copy outside the parent. Either run `npm ci` in the parent checkout or work outside it.
+- **Existing `astro check` errors.** On a clean checkout `npx astro check` reports 2 errors, both in `src/components/ThemeToggle.astro` (HTMLElement to SVGElement casts). `npm run build` passes. Do not "fix" the tsconfig `extends` to `strict.json`: that made `astro check` worse (25 errors, modules not found).
 
 ## Pages worth opening
 
