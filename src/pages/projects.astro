@@ -1,0 +1,21 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ProjectRow from '../components/ProjectRow.astro';
+import { projects } from '../data/projects';
+---
+
+<BaseLayout
+  title="Projects"
+  description="Things Miquel Arranz has built in his free time to solve real problems. All built with AI."
+  wide
+>
+  <header style="margin-bottom:1.5rem;">
+    <h1>Projects</h1>
+    <p style="color:var(--color-muted);margin:0;">
+      Things I've built in my free time to solve real problems I have. All built with AI.
+    </p>
+  </header>
+  <div>
+    {projects.map((p) => <ProjectRow {...p} />)}
+  </div>
+</BaseLayout>
