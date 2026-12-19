@@ -19,4 +19,18 @@ export const projects: Project[] = [
     image: '/images/week.png',
     repo: 'https://github.com/miquelarranz/week',
   },
+  {
+    name: 'Diagrams',
+    description:
+      'A diagram builder where I write PlantUML next to a live preview, and Claude can edit the files too.',
+    labels: ['PlantUML', 'React', 'MCP'],
+    image: '/images/diagrams.png',
+  },
+  {
+    name: 'Brew',
+    description:
+      'A coffee log for the bags I buy and the V60 and espresso brews I make, keeping the best recipe for each.',
+    labels: ['Astro', 'TypeScript', 'Postgres'],
+    image: '/images/brew.png',
+  },
 ];
