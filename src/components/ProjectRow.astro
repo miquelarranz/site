@@ -7,9 +7,12 @@ const { name, description, labels, image, url, repo } = Astro.props;
 
 <article class="project-row">
   <div class="project-media">
-    {image
-      ? <img src={image} alt={`${name} screenshot`} loading="lazy" />
-      : <div class="project-placeholder" role="img" aria-label={`${name} screenshot unavailable`}>No screenshot</div>}
+    <div class="browser">
+      <div class="browser-bar" aria-hidden="true"><span></span><span></span><span></span></div>
+      {image
+        ? <img src={image} alt={`${name} screenshot`} loading="lazy" />
+        : <div class="project-placeholder" role="img" aria-label={`${name} screenshot unavailable`}>{name} screenshot</div>}
+    </div>
   </div>
   <div class="project-body">
     <h2>{name}</h2>
@@ -37,13 +40,33 @@ const { name, description, labels, image, url, repo } = Astro.props;
     padding-block: 2rem;
     border-top: 1px solid var(--color-rule);
   }
+  .browser {
+    border: 1px solid var(--color-rule);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 24px 48px -28px rgb(30 40 90 / 0.35);
+  }
+  .browser-bar {
+    height: 2rem;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding-inline: 0.875rem;
+    background: color-mix(in srgb, var(--color-rule) 45%, var(--color-bg));
+    border-bottom: 1px solid var(--color-rule);
+  }
+  .browser-bar span {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--color-muted);
+    opacity: 0.45;
+  }
   .project-media img,
   .project-placeholder {
     width: 100%;
     aspect-ratio: 16 / 10;
     object-fit: cover;
-    border: 1px solid var(--color-rule);
-    border-radius: 6px;
     display: block;
   }
   .project-placeholder {
@@ -53,7 +76,7 @@ const { name, description, labels, image, url, repo } = Astro.props;
     color: var(--color-muted);
     font-family: var(--font-mono);
     font-size: 0.8125rem;
-    background: color-mix(in srgb, var(--color-rule) 50%, transparent);
+    background: color-mix(in srgb, var(--color-rule) 50%, var(--color-bg));
   }
   h2 { margin: 0 0 0.5rem; font-size: 1.5rem; font-weight: 400; }
   p { margin: 0 0 1rem; }
