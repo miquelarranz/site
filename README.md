@@ -34,6 +34,8 @@ npm run preview  # preview production build locally
 npx astro check  # TypeScript type check
 ```
 
+See [docs/verify.md](docs/verify.md) for ports, background mode, and light/dark/phone screenshots.
+
 ## Deploy
 
 Connected to Netlify. Push to `main` = deploy. Domain: `miquelarranz.com`.
