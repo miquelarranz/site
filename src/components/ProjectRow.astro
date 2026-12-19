@@ -108,7 +108,12 @@ const { name, description, labels, image, url, repo } = Astro.props;
   @supports (animation-timeline: view()) {
     @media (prefers-reduced-motion: no-preference) {
       .project-row {
-        animation: project-row-in linear backwards;
+        /* Longhands only: minifiers fold these into the `animation` shorthand,
+           which drops view() in Chrome. */
+        animation-name: project-row-in;
+        animation-duration: auto;
+        animation-timing-function: linear;
+        animation-fill-mode: backwards;
         animation-timeline: view();
         animation-range: entry 0% entry 40%;
       }
