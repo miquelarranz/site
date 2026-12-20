@@ -26,7 +26,6 @@ export const projects: Project[] = [
       'A diagram builder where I write PlantUML next to a live preview, and Claude can edit the files too.',
     labels: ['PlantUML', 'React', 'MCP'],
     image: '/images/diagrams.png',
-    url: 'https://diagrams.miquelarranz.com',
     repo: 'https://github.com/miquelarranz/diagrams',
   },
   {
