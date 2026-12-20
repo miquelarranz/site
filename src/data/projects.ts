@@ -17,6 +17,7 @@ export const projects: Project[] = [
       'An app I use day to day to organize my tasks, based on the Eisenhower matrix.',
     labels: ['TypeScript', 'MCP'],
     image: '/images/week.png',
+    url: 'https://week.miquelarranz.com',
     repo: 'https://github.com/miquelarranz/week',
   },
   {
@@ -25,6 +26,7 @@ export const projects: Project[] = [
       'A diagram builder where I write PlantUML next to a live preview, and Claude can edit the files too.',
     labels: ['PlantUML', 'React', 'MCP'],
     image: '/images/diagrams.png',
+    url: 'https://diagrams.miquelarranz.com',
     repo: 'https://github.com/miquelarranz/diagrams',
   },
   {
