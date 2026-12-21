@@ -40,6 +40,10 @@ See [docs/verify.md](docs/verify.md) for ports, background mode, and light/dark/
 
 Connected to Netlify. Push to `main` = deploy. Domain: `miquelarranz.com`.
 
+## Analytics
+
+GoatCounter (cookieless) plus Google Search Console. What is tracked, event names, troubleshooting and the monthly AEO routine: [docs/analytics.md](docs/analytics.md).
+
 ## Newsletter (Resend)
 
 - Subscribe form: `src/components/Subscribe.astro` posts to `/api/subscribe`
