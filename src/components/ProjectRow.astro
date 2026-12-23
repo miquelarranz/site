@@ -2,7 +2,7 @@
 import type { Project } from '../data/projects';
 
 type Props = Project;
-const { name, description, labels, image, url, repo } = Astro.props;
+const { name, description, labels, image, darkImage, url, repo } = Astro.props;
 ---
 
 <article class="project-row">
@@ -10,8 +10,9 @@ const { name, description, labels, image, url, repo } = Astro.props;
     <div class="browser">
       <div class="browser-bar" aria-hidden="true"><span></span><span></span><span></span></div>
       {image
-        ? <img src={image} alt={`${name} screenshot`} loading="lazy" />
+        ? <img class={darkImage && 'shot-light'} src={image} alt={`${name} screenshot`} loading="lazy" />
         : <div class="project-placeholder" role="img" aria-label={`${name} screenshot unavailable`}>{name} screenshot</div>}
+      {image && darkImage && <img class="shot-dark" src={darkImage} alt={`${name} screenshot`} loading="lazy" />}
     </div>
   </div>
   <div class="project-body">
@@ -69,6 +70,10 @@ const { name, description, labels, image, url, repo } = Astro.props;
     object-fit: cover;
     display: block;
   }
+  /* Theme swap: both images are in the page, the `.dark` class on <html> picks one. */
+  .project-media .shot-dark,
+  :global(.dark) .project-media .shot-light { display: none; }
+  :global(.dark) .project-media .shot-dark { display: block; }
   .project-placeholder {
     display: flex;
     align-items: center;

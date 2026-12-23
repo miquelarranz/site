@@ -4,6 +4,8 @@ export interface Project {
   labels: string[];
   /** Path under /public, e.g. /images/week.png. Placeholder shown if missing. */
   image?: string;
+  /** Shown instead of `image` when the site is in dark mode. */
+  darkImage?: string;
   /** Live site; no "Visit" link when absent. */
   url?: string;
   /** Source repo; no "GitHub" link when absent. */
@@ -26,6 +28,7 @@ export const projects: Project[] = [
       'A diagram builder where I write PlantUML next to a live preview, and Claude can edit the files too.',
     labels: ['PlantUML', 'React', 'MCP'],
     image: '/images/diagrams.png',
+    darkImage: '/images/diagrams-dark.png',
     url: 'https://diagrams.miquelarranz.com',
     repo: 'https://github.com/miquelarranz/diagrams',
   },
