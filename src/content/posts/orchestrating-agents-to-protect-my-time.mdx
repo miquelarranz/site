@@ -56,7 +56,7 @@ At this point, as I mentioned, I was starting one session per task and manually 
 2. **A worker (the one that codes)** that works on the task and sends the code changes to the validator.
 3. **A validator (which does exactly what its name suggests)** runs all static checks (tests and linting), performs a Claude review, and verifies the changes. It deploys them to a pre-production environment or runs them locally, tests them, and adds evidence to the final pull requests. The process is a bit more complex, but I’ll cover it in a follow-up post if you’re interested.
 
-[![Diagram: approved tickets go to the orchestrator, which launches a worker and validator pair per ticket, in parallel. Each pair opens a draft PR that I review and merge.](/images/posts/orchestrating-agents-to-protect-my-time/software-factory.png)](/images/posts/orchestrating-agents-to-protect-my-time/software-factory.png)
+[![Diagram: approved tickets go to the orchestrator, which launches a worker and validator pair per ticket, in parallel. Each pair opens a draft PR that I review and merge.](/images/posts/orchestrating-agents-to-protect-my-time/software-factory.svg)](/images/posts/orchestrating-agents-to-protect-my-time/software-factory.svg)
 
 *This is kind of my software factory. It doesn’t do everything but it clearly simplifies a lot of manual work.*
 
