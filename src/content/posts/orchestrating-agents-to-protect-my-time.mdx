@@ -1,0 +1,71 @@
+---
+title: "Orchestrating agents to protect my time"
+description: "How a few skills and three agents took over the repetitive parts of my workflow and freed up my time."
+pubDate: 2026-12-23
+tags: ["engineering", "ai", "agents"]
+---
+
+At the start of this year, I quickly realized I was struggling to manage my time and couldn’t handle everything. Although I wasn’t officially a tech lead, I was already acting as one. I became more involved in team rituals, catch-ups, and requests from other teams, while coordinating the team’s work and being accountable for its delivery. On top of that, I was still spending more than 60% of my time coding.
+
+After trying a few approaches, I found the [Eisenhower matrix](https://en.wikipedia.org/wiki/Time_management#Eisenhower_method) useful for organizing incoming work (I’ll cover it another time). A month ago, [during the AI enablement sessions I’m organizing at Typeform](/writing/ai-enablement-through-internal-talks/), some engineers shared their Claude Code setups, and I realized I was behind. I spent a couple of days improving mine, never expecting it to have such a significant impact on how I manage my time.
+
+## Repetitive tasks were the worst
+
+My usual day to day has a well defined step by step workflow, from a product idea to releasing this idea to our customers. These are the main steps:
+
+1. The product manager on my team defines the requirements, and we discuss them to align.
+2. From the product requirement document (PRD), we usually write one or more technical design documents (TDDs) that describe the high-level idea of what we want to achieve.
+3. The TDD is then translated into tasks, each with a description and acceptance criteria.
+4. You take on each task and work on it. The result is usually one or more pull requests, which are merged and delivered to customers.
+
+[![Diagram: I write the technical design document, which creates tickets, which are done by an agent that generates a draft PR.](/images/posts/orchestrating-agents-to-protect-my-time/manual-workflow.png)](/images/posts/orchestrating-agents-to-protect-my-time/manual-workflow.png)
+
+*Where I was, most of the actions were done by me.*
+
+I considered myself an average AI user, chatting with an agent as it worked on a task and guiding it along the way. Eventually, I started running multiple sessions across multiple tasks and realized I was better at context switching than I’d thought.
+
+As I started identifying problems to solve, a few ideas came to mind:
+
+1. I had a skill for investigating specific topics and the codebase, but it was structurally chaotic. AI slop in a Markdown file.
+2. I used this skill to research and write technical design documents for the team, but I still spent too much time reviewing the findings and extracting relevant information.
+3. I don’t like Jira (sorry!), and writing detailed tickets was exhausting and time-consuming.
+4. I was manually starting each agent session and providing it with the ticket and additional context.
+5. PR verification relied entirely on manual checks or tests, but I usually still needed to test features myself before sharing a pull request for review.
+6. I wasn’t coding manually anymore, so that part was fine.
+
+All of these seemed like opportunities for simplification, so I started building skills and agents to help with the process. Well I didn’t, Claude did, of course!
+
+## From an idea to a well-defined set of tasks
+
+My first workflow iteration focused on simplifying the manual steps I was taking. Here’s what I did:
+
+- I built an `/investigate` skill that dispatches agents to research specific topics and write documentation in a centralized location, following my preferred TDD format. I then select the relevant parts, write the final TDD, and share it with the other teams. I write it myself to make it more human-readable.
+- I built a `/doc-to-tickets` skill that turns a TDD’s high-level requirements into tickets with relevant descriptions and acceptance criteria, formatted for agents to read.
+
+[![Diagram: I give a topic to /investigate tdd, which writes the technical design document that /doc-to-tickets turns into tickets.](/images/posts/orchestrating-agents-to-protect-my-time/requirements-to-tickets.png)](/images/posts/orchestrating-agents-to-protect-my-time/requirements-to-tickets.png)
+
+*A few skills to simplify the way I go from requirements to tickets.*
+
+In this case, I wasn’t changing the workflow; **the goal was to remove friction and repetitive actions** when working with agents on similar tasks. I was repeating myself a lot, especially when explaining the format I wanted for the artifacts.
+
+## Orchestrating agents without supervision
+
+At this point, as I mentioned, I was starting one session per task and manually sending the agent a ticket with the specs. That’s when I realized I could introduce a coordinator to handle this for me. After a few iterations, I ended up creating three agents, each with distinct responsibilities and clear boundaries:
+
+1. **An orchestrator (the coordinator)** that creates a graph of tickets based on their dependencies, automatically launches a worker/validator pair for each task, and updates ticket statuses in my tracker app.
+2. **A worker (the one that codes)** that works on the task and sends the code changes to the validator.
+3. **A validator (which does exactly what its name suggests)** runs all static checks (tests and linting), performs a Claude review, and verifies the changes. It deploys them to a pre-production environment or runs them locally, tests them, and adds evidence to the final pull requests. The process is a bit more complex, but I’ll cover it in a follow-up post if you’re interested.
+
+[![Diagram: approved tickets go to the orchestrator, which launches a worker and validator pair per ticket, in parallel. Each pair opens a draft PR that I review and merge.](/images/posts/orchestrating-agents-to-protect-my-time/software-factory.svg)](/images/posts/orchestrating-agents-to-protect-my-time/software-factory.svg)
+
+*This is kind of my software factory. It doesn’t do everything but it clearly simplifies a lot of manual work.*
+
+There are multiple ways to solve this problem, **but the most important thing is that it frees up a lot of my time**. I no longer have to start agent sessions, send them the right context, verify the changes, create pull requests from my terminal or IDE, and take care of a few other things manually. This change to my workflow has had the biggest impact on how I spend my time. **While the orchestrator works, I can focus on more important tasks.**
+
+## Takeaways
+
+1. It took me a few weeks to get here, and I’m still iterating on the flow every day. Start small and keep refining it. I’ll share how I approach these iterations in a follow-up post.
+2. Using the same skills and agents in your side projects is a great way to iterate on and improve them. You’re less restricted by work processes, making side projects the perfect sandbox for trying new things. If you are not using the same tooling it's fine, make them configurable depending on where you are using them. For example, I use Jira at work but Linear for my personal projects, and I use the same skills.
+3. Investing in this now will pay off later. Things are moving fast, and the sooner you get comfortable with these tools, the easier it will be to keep iterating with them.
+
+If you’ve made it this far, thanks for reading. I’d love to hear your feedback; I’m always looking for ways to improve and iterate on this workflow. **You can find all my skills and agents [here](https://github.com/miquelarranz/.dotfiles/tree/main/claude/.claude)**. I don’t recommend copying and pasting them because they’re tailored to my workflow. If you’d like to use them, ask your favorite agent to adapt them to yours.
