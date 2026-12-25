@@ -3,9 +3,9 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 ---
 
 <BaseLayout title="Well, that didn't work" description="Newsletter subscription error.">
-  <div style="padding-block:4rem;text-align:center;">
-    <p class="mono" style="color:var(--color-muted);font-size:0.8125rem;margin-bottom:1rem;">¯\_(ツ)_/¯</p>
-    <h1 style="font-size:1.5rem;margin-bottom:1rem;">Well, that didn't work</h1>
+  <div class="notice">
+    <p style="color:var(--color-muted);margin-bottom:1rem;">¯\_(ツ)_/¯</p>
+    <h1>Well, that didn't work</h1>
     <p style="color:var(--color-muted);margin-bottom:1rem;max-width:44ch;margin-inline:auto;">
       Something tripped on the way between your inbox and mine. Maybe the link expired, maybe the
       email address had a typo, maybe I broke something. Honestly, it's probably me.
@@ -13,6 +13,6 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
     <p style="color:var(--color-muted);margin-bottom:2rem;max-width:44ch;margin-inline:auto;">
       You're not subscribed yet. Give it another go in a minute.
     </p>
-    <a href="/" style="color:var(--color-accent);">← Try again from the home page</a>
+    <a href="/">← Try again from the home page</a>
   </div>
 </BaseLayout>

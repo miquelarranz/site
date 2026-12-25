@@ -73,15 +73,20 @@ Expected colours (from `src/styles/global.css`):
 
 | Token | Light | Dark |
 | --- | --- | --- |
-| background | `#f4f6f8` | `#0f1117` |
-| text | `#1a202c` | `#edf2f7` |
-| accent | `#3b6ef7` | `#6b8fff` |
-| muted | `#64748b` | `#94a3b8` |
-| rule | `#e2e8f0` | `#1e2533` |
+| background | `#ededeb` | `#171717` |
+| text | `#1d1d1b` | `#ececec` |
+| muted | `#585855` | `#a0a0a0` |
+| rule | `#d9d9d5` | `#2e2e2e` |
+| accent | `#1e6b43` | `#7fd3a3` |
+| tint | `#dde8df` | `#1d2d23` |
+| field-edge | `#6a9a7e` | `#46795a` |
+| on-accent | `#ffffff` | `#0f1a14` |
+
+Text is Atkinson Hyperlegible Next everywhere except code, which is monospace. Fonts are served from the site; check the network list for no third-party font host.
 
 ## Phone width
 
-The layout is a single column (`.container`, max 68ch, 1.5rem gutters). Check at **390 × 844** (iPhone 14) and, if you touched anything wide such as code blocks or tables, at 320 wide. Look for horizontal scroll, overflowing code blocks and wrapped header links.
+The layout is a single column (`.container`, max 693px, 1.5rem gutters). Check at **390 × 844** (iPhone 14) and, if you touched anything wide such as code blocks or tables, at 320 wide. Look for horizontal scroll, overflowing code blocks and wrapped header links.
 
 ## Screenshots
 

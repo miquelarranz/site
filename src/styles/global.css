@@ -1,32 +1,43 @@
 @import "tailwindcss";
-@import "@fontsource-variable/newsreader/index.css";
+@import "@fontsource/atkinson-hyperlegible-next/400.css";
+@import "@fontsource/atkinson-hyperlegible-next/400-italic.css";
+@import "@fontsource/atkinson-hyperlegible-next/600.css";
 
 /* ── Theme tokens ──────────────────────────────────────────── */
 :root {
-  --color-bg:     #f4f6f8;
-  --color-text:   #1a202c;
-  --color-muted:  #64748b;
-  --color-rule:   #e2e8f0;
-  --color-accent: #3b6ef7;
+  --color-bg:         #ededeb;
+  --color-text:       #1d1d1b;
+  --color-muted:      #585855;
+  --color-rule:       #d9d9d5;
+  --color-accent:     #1e6b43;
+  --color-tint:       #dde8df;
+  --color-field-edge: #6a9a7e;
+  --color-on-accent:  #ffffff;
 }
 
 .dark {
-  --color-bg:     #0f1117;
-  --color-text:   #edf2f7;
-  --color-muted:  #94a3b8;
-  --color-rule:   #1e2533;
-  --color-accent: #6b8fff;
+  --color-bg:         #171717;
+  --color-text:       #ececec;
+  --color-muted:      #a0a0a0;
+  --color-rule:       #2e2e2e;
+  --color-accent:     #7fd3a3;
+  --color-tint:       #1d2d23;
+  --color-field-edge: #46795a;
+  --color-on-accent:  #0f1a14;
 }
 
 @custom-variant dark (&:is(.dark *));
 
 @theme {
-  --color-bg:     var(--color-bg);
-  --color-text:   var(--color-text);
-  --color-muted:  var(--color-muted);
-  --color-rule:   var(--color-rule);
-  --color-accent: var(--color-accent);
-  --font-serif:   "Newsreader Variable", Georgia, "Times New Roman", serif;
+  --color-bg:         var(--color-bg);
+  --color-text:       var(--color-text);
+  --color-muted:      var(--color-muted);
+  --color-rule:       var(--color-rule);
+  --color-accent:     var(--color-accent);
+  --color-tint:       var(--color-tint);
+  --color-field-edge: var(--color-field-edge);
+  --color-on-accent:  var(--color-on-accent);
+  --font-sans:   "Atkinson Hyperlegible Next", system-ui, sans-serif;
   --font-mono:    ui-monospace, "Cascadia Code", "Source Code Pro", Menlo, Consolas, monospace;
 }
 
@@ -37,7 +48,6 @@
 
 html {
   font-size: 18px;
-  font-optical-sizing: auto;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   background-color: var(--color-bg);
@@ -50,8 +60,8 @@ html {
 }
 
 body {
-  font-family: var(--font-serif);
-  line-height: 1.7;
+  font-family: var(--font-sans);
+  line-height: 1.65;
   background-color: var(--color-bg);
   color: var(--color-text);
   min-height: 100dvh;
@@ -59,7 +69,7 @@ body {
 
 /* ── Layout ────────────────────────────────────────────────── */
 .container {
-  max-width: 68ch;
+  max-width: 693px;
   margin-inline: auto;
   padding-inline: 1.5rem;
 }
@@ -88,74 +98,121 @@ body {
 
 /* ── Typography ────────────────────────────────────────────── */
 h1, h2, h3, h4, h5, h6 {
-  font-family: var(--font-serif);
-  line-height: 1.25;
+  font-family: var(--font-sans);
+  line-height: 1.2;
   letter-spacing: -0.02em;
-  font-weight: 400;
+  font-weight: 600;
   color: var(--color-text);
-  font-variation-settings: "wdth" 100;
 }
 
-h1 { font-size: 2rem; margin-block: 0 0.5rem; }
-h2 { font-size: 1.5rem; margin-block: 2.5rem 0.75rem; }
+h1 { font-size: 42px; margin-block: 0 0.5rem; }
+h2 { font-size: 24px; margin-block: 2.5rem 0.75rem; }
 h3 { font-size: 1.25rem; margin-block: 2rem 0.5rem; }
+
+@media (max-width: 40rem) {
+  h1 { font-size: 34px; }
+}
 
 p { margin-block: 0 1.25rem; }
 
 strong { font-weight: 600; }
 
+/* Small uppercase section label. */
+.label {
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+  margin: 0 0 10px;
+  padding: 0;
+  border: none;
+}
+
+/* Dates and other secondary lines. */
+.meta {
+  font-size: 15px;
+  color: var(--color-muted);
+  font-variant-numeric: tabular-nums;
+}
+time { white-space: nowrap; }
+
 /* ── Links ─────────────────────────────────────────────────── */
+/* Links in running text: Forest and underlined. */
 a {
-  color: inherit;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  text-decoration-color: var(--color-rule);
-  transition: text-decoration-color 0.12s, color 0.12s;
-}
-a:hover, a:focus-visible {
   color: var(--color-accent);
-  text-decoration-color: var(--color-accent);
-  outline: none;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
 }
-a:focus-visible {
+a:hover {
+  text-decoration-thickness: 2px;
+}
+a:focus-visible,
+button:focus-visible {
   outline: 2px solid var(--color-accent);
   outline-offset: 2px;
   border-radius: 2px;
 }
 
-/* ── Prose (post body) ─────────────────────────────────────── */
-.prose {
-  font-size: 1.0625rem;
-  line-height: 1.78;
+/* Navigation and post titles: no underline, Forest on hover. */
+.plain { color: inherit; text-decoration: none; }
+.nav-link, .quiet-link { color: var(--color-muted); }
+.nav-link[aria-current] { color: var(--color-text); }
+.plain:hover,
+.plain:focus-visible { color: var(--color-accent); text-decoration: none; }
+
+/* ── Site header and footer ────────────────────────────────── */
+.site-header { font-size: 16px; }
+.site-nav { display: flex; align-items: center; gap: 24px; }
+.site-footer { font-size: 14px; color: var(--color-muted); }
+
+@media (max-width: 40rem) {
+  .site-header { font-size: 15px; }
+  .site-nav { gap: 14px; }
 }
 
-.prose p { margin-block: 0 1.4rem; }
+.post-heading { font-size: 38px; margin-bottom: 12px; }
+@media (max-width: 40rem) {
+  .post-heading { font-size: 30px; }
+}
+
+/* 404 and subscribe result pages */
+.notice { padding-block: 4rem; text-align: center; font-size: 16px; }
+.notice h1 { font-size: 24px; margin-bottom: 1rem; }
+
+/* ── Prose (post body) ─────────────────────────────────────── */
+.prose {
+  overflow-wrap: break-word;
+}
+
+.prose p { margin-block: 0 24px; }
 .prose p:last-child { margin-bottom: 0; }
 
 .prose h2 {
-  font-size: 1.375rem;
-  font-weight: 600;
-  margin-block: 2.75rem 0.75rem;
-  padding-top: 1.25rem;
+  font-size: 23px;
+  margin-block: 44px 14px;
+  padding-top: 20px;
   border-top: 1px solid var(--color-rule);
 }
 
 .prose h3 {
   font-size: 1.125rem;
-  font-weight: 600;
   margin-block: 2rem 0.5rem;
 }
 
 .prose ul, .prose ol {
-  padding-left: 1.5rem;
-  margin-block: 0 1.4rem;
+  padding-left: 24px;
+  margin-block: 0 24px;
 }
 .prose ul { list-style-type: disc; }
 .prose ol { list-style-type: decimal; }
-.prose li { margin-block: 0.3rem; }
+.prose li { margin-block: 6px; }
+.prose em { color: var(--color-muted); }
 
 .prose blockquote {
   margin-inline: 0;
+  margin-block: 0 24px;
   padding-inline: 1.25rem;
   border-left: 3px solid var(--color-rule);
   color: var(--color-muted);
@@ -197,14 +254,25 @@ a:focus-visible {
 .prose pre.shiki {
   padding: 1.25rem 1.5rem;
 }
+/* Shiki writes the light theme inline and the dark one as variables. */
 .dark .prose .astro-code,
-.dark .prose pre.shiki {
-  /* shiki handles bg via inline style; keep border only */
+.dark .prose .astro-code span {
+  color: var(--shiki-dark) !important;
+  background-color: var(--shiki-dark-bg) !important;
 }
 
-/* ── Monospace meta (dates, tags, nav) ─────────────────────── */
-.mono {
-  font-family: var(--font-mono);
-  font-size: 0.8125rem;
-  letter-spacing: 0.02em;
+.prose table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  border-collapse: collapse;
+  font-size: 16px;
+  margin-block: 0 24px;
 }
+.prose th, .prose td {
+  border-bottom: 1px solid var(--color-rule);
+  padding: 6px 16px 6px 0;
+  text-align: left;
+  vertical-align: top;
+}
+.prose th { font-weight: 600; }

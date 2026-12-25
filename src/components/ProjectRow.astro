@@ -65,12 +65,12 @@ function regionStyle({ capture, region }: Extract<Slide, { kind: 'closeup' }>) {
     <h2>{name}</h2>
     <p>{description}</p>
     {labels.length > 0 && (
-      <ul class="project-labels mono" aria-label="Technologies">
+      <ul class="project-labels" aria-label="Technologies">
         {labels.map((l) => <li>{l}</li>)}
       </ul>
     )}
     {(url || repo) && (
-      <p class="project-links mono">
+      <p class="project-links">
         {url && <a href={url} rel="noopener noreferrer" target="_blank">Visit</a>}
         {repo && <a href={repo} rel="noopener noreferrer" target="_blank">GitHub</a>}
       </p>
@@ -91,20 +91,18 @@ function regionStyle({ capture, region }: Extract<Slide, { kind: 'closeup' }>) {
     border: 1px solid var(--color-rule);
     border-radius: 12px;
     overflow: hidden;
-    box-shadow: 0 24px 48px -28px rgb(30 40 90 / 0.35);
   }
   .browser-bar {
-    height: 2rem;
+    height: 28px;
     display: flex;
     align-items: center;
     gap: 6px;
     padding-inline: 0.875rem;
-    background: color-mix(in srgb, var(--color-rule) 45%, var(--color-bg));
     border-bottom: 1px solid var(--color-rule);
   }
   .browser-bar > span {
-    width: 10px;
-    height: 10px;
+    width: 9px;
+    height: 9px;
     border-radius: 50%;
     background: var(--color-muted);
     opacity: 0.45;
@@ -125,8 +123,7 @@ function regionStyle({ capture, region }: Extract<Slide, { kind: 'closeup' }>) {
     align-items: center;
     justify-content: center;
     color: var(--color-muted);
-    font-family: var(--font-mono);
-    font-size: 0.8125rem;
+    font-size: 15px;
     background: color-mix(in srgb, var(--color-rule) 50%, var(--color-bg));
   }
 
@@ -195,7 +192,7 @@ function regionStyle({ capture, region }: Extract<Slide, { kind: 'closeup' }>) {
     9%, 100% { transform: translateY(0); }
   }
 
-  h2 { margin: 0 0 0.5rem; font-size: 1.5rem; font-weight: 400; }
+  h2 { margin: 0 0 0.5rem; }
   p { margin: 0 0 1rem; }
   .project-labels {
     list-style: none;
@@ -204,7 +201,7 @@ function regionStyle({ capture, region }: Extract<Slide, { kind: 'closeup' }>) {
     display: flex;
     flex-wrap: wrap;
     gap: 0.5rem;
-    font-size: 0.75rem;
+    font-size: 13px;
   }
   .project-labels li {
     color: var(--color-muted);
@@ -212,8 +209,7 @@ function regionStyle({ capture, region }: Extract<Slide, { kind: 'closeup' }>) {
     border-radius: 999px;
     padding: 0 0.625rem;
   }
-  .project-links { display: flex; gap: 1.25rem; font-size: 0.8125rem; margin: 0; }
-  .project-links a { color: var(--color-accent); }
+  .project-links { display: flex; gap: 20px; font-size: 14px; margin: 0; }
 
   @media (min-width: 48rem) {
     .project-row { grid-template-columns: 1.2fr 1fr; gap: 3rem; }
