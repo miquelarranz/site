@@ -37,23 +37,22 @@ const navLinks = [
   <body style="display:flex;flex-direction:column;min-height:100dvh;padding-bottom:52px;">
     <a href="#main" class="skip-link">Skip to content</a>
 
-    <header style="padding-block:1.75rem 0;">
+    <header class="site-header" style="padding-block:1.75rem 0;">
       <div class="container" style={`display:flex;align-items:baseline;justify-content:space-between;gap:1rem;flex-wrap:wrap;${wideStyle}`}>
         <a
           href="/"
-          style="font-family:var(--font-serif);font-size:1rem;text-decoration:none;font-weight:400;color:var(--color-text);"
+          class="plain"
         >
           Miquel Arranz
         </a>
-        <nav aria-label="Main navigation" style="display:flex;align-items:center;gap:1.5rem;">
+        <nav aria-label="Main navigation" class="site-nav">
           {navLinks.map(({ href, label }) => {
             const isActive = currentPath === href || (href !== '/' && currentPath.startsWith(href));
             return (
               <a
                 href={href}
-                class="mono"
+                class="plain nav-link"
                 aria-current={isActive ? 'page' : undefined}
-                style={`font-size:0.8125rem;text-decoration:none;color:${isActive ? 'var(--color-text)' : 'var(--color-muted)'};`}
               >
                 {label}
               </a>
@@ -71,7 +70,7 @@ const navLinks = [
     </main>
 
     <!-- Fixed footer -->
-    <footer style="
+    <footer class="site-footer" style="
       position:fixed;
       bottom:0;
       left:0;
@@ -82,15 +81,15 @@ const navLinks = [
       z-index:10;
     ">
       <div class="container" style={wideStyle || undefined}>
-        <span class="mono" style="color:var(--color-muted);font-size:0.75rem;">
+        <span>
           © {new Date().getFullYear()} Miquel Arranz
         </span>
         <a
           href="/rss.xml"
-          class="mono"
+          class="plain quiet-link"
           data-goatcounter-click="rss"
           data-goatcounter-title="RSS link"
-          style="float:right;color:var(--color-muted);font-size:0.75rem;"
+          style="float:right;"
         >RSS</a>
       </div>
     </footer>

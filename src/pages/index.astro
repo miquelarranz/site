@@ -17,18 +17,18 @@ const posts = allPosts.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.
 >
   <!-- Bio -->
   <div style="margin-bottom:2.5rem;">
-    <h1 style="font-size:1.75rem;margin-bottom:0.75rem;letter-spacing:-0.02em;">Miquel Arranz</h1>
-    <p style="font-size:1.0625rem;line-height:1.7;color:var(--color-text);max-width:52ch;margin-bottom:0.4rem;">
+    <h1 style="font-size:31px;margin-bottom:14px;">Miquel Arranz</h1>
+    <p style="margin-bottom:8px;">
       I'm a software engineer based in Barcelona, currently working as Tech Lead at Typeform.
     </p>
-    <p style="font-size:1.0625rem;line-height:1.7;color:var(--color-muted);max-width:52ch;">
+    <p style="color:var(--color-muted);">
       Fair warning: an AI built this site. All the content and writing is on me, human generated.
     </p>
   </div>
 
   <!-- Writing -->
   <section style="margin-bottom:2.5rem;">
-    <h2 class="mono" style="font-size:0.6875rem;letter-spacing:0.09em;text-transform:uppercase;color:var(--color-muted);margin-bottom:0.875rem;padding:0;border:none;font-weight:500;">
+    <h2 class="label">
       Writing
     </h2>
     <PostList posts={posts} />
@@ -41,12 +41,12 @@ const posts = allPosts.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.
 
   <!-- Now -->
   <section>
-    <h2 class="mono" style="font-size:0.6875rem;letter-spacing:0.09em;text-transform:uppercase;color:var(--color-muted);margin-bottom:0.875rem;padding:0;border:none;font-weight:500;">
+    <h2 class="label">
       Now
     </h2>
-    <p style="font-size:1.0625rem;line-height:1.7;color:var(--color-muted);max-width:52ch;">
+    <p style="color:var(--color-muted);">
       Want to know what I'm actually focused on these days?{' '}
-      <a href="/now" style="color:var(--color-accent);text-decoration:underline;text-underline-offset:3px;text-decoration-color:color-mix(in srgb, var(--color-accent) 40%, transparent);">Here's what's on my plate right now.</a>
+      <a href="/now">Here's what's on my plate right now.</a>
     </p>
   </section>
 </BaseLayout>

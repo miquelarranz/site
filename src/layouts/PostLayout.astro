@@ -38,8 +38,8 @@ const next = idx > 0 ? sorted[idx - 1] : null;
 >
   <article>
     <header style="margin-bottom:2.5rem;">
-      <h1 style="font-size:1.75rem;margin-bottom:0.75rem;">{title}</h1>
-      <div class="mono" style="display:flex;gap:1.25rem;color:var(--color-muted);font-size:0.8125rem;flex-wrap:wrap;align-items:baseline;">
+      <h1 class="post-heading">{title}</h1>
+      <div class="meta" style="display:flex;gap:1.25rem;flex-wrap:wrap;align-items:baseline;">
         <FormattedDate date={pubDate} format="long" />
         <span>{minutes} min read</span>
         {updatedDate && (
@@ -65,8 +65,8 @@ const next = idx > 0 ? sorted[idx - 1] : null;
       <div>
         {prev && (
           <>
-            <p class="mono" style="color:var(--color-muted);font-size:0.75rem;margin-bottom:0.25rem;">← Older</p>
-            <a href={`/writing/${prev.id}`} style="font-size:0.9375rem;line-height:1.4;">
+            <p class="meta" style="margin-bottom:0.25rem;">← Older</p>
+            <a href={`/writing/${prev.id}`} class="plain" style="font-size:0.9375rem;line-height:1.4;">
               {prev.data.title}
             </a>
           </>
@@ -75,8 +75,8 @@ const next = idx > 0 ? sorted[idx - 1] : null;
       <div style="text-align:right;">
         {next && (
           <>
-            <p class="mono" style="color:var(--color-muted);font-size:0.75rem;margin-bottom:0.25rem;">Newer →</p>
-            <a href={`/writing/${next.id}`} style="font-size:0.9375rem;line-height:1.4;">
+            <p class="meta" style="margin-bottom:0.25rem;">Newer →</p>
+            <a href={`/writing/${next.id}`} class="plain" style="font-size:0.9375rem;line-height:1.4;">
               {next.data.title}
             </a>
           </>

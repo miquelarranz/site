@@ -14,7 +14,7 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
 ---
 
 <section class="subscribe" aria-labelledby="subscribe-heading">
-  <h2 id="subscribe-heading" class="mono subscribe-heading">{heading}</h2>
+  <h2 id="subscribe-heading" class="label">{heading}</h2>
   <p class="subscribe-copy">
     One short email when something new is out. Nothing else. Unsubscribe anytime.
   </p>
@@ -32,7 +32,7 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
     <div class="hp" aria-hidden="true">
       <label>Leave this empty <input type="text" name="website" tabindex="-1" autocomplete="off" /></label>
     </div>
-    <button type="submit" class="mono subscribe-button" data-goatcounter-click="subscribe-submit" data-goatcounter-title="Subscribe form submit">Subscribe</button>
+    <button type="submit" class="subscribe-button" data-goatcounter-click="subscribe-submit" data-goatcounter-title="Subscribe form submit">Subscribe</button>
     {
       turnstileSiteKey && (
         <div
@@ -50,22 +50,9 @@ const turnstileSiteKey = import.meta.env.PUBLIC_TURNSTILE_SITE_KEY;
 {turnstileSiteKey && <script is:inline src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>}
 
 <style>
-  .subscribe-heading {
-    font-size: 0.6875rem;
-    letter-spacing: 0.09em;
-    text-transform: uppercase;
-    color: var(--color-muted);
-    margin-bottom: 0.875rem;
-    padding: 0;
-    border: none;
-    font-weight: 500;
-  }
   .subscribe-copy {
-    font-size: 1.0625rem;
-    line-height: 1.7;
     color: var(--color-muted);
-    max-width: 52ch;
-    margin-bottom: 1rem;
+    margin-bottom: 12px;
   }
   .subscribe-form {
     display: flex;
