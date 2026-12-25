@@ -7,11 +7,12 @@ interface Props {
 const { date, format = 'short' } = Astro.props;
 
 const year = date.getFullYear();
-const dayMonth = date.toLocaleDateString('en-GB', { month: 'short', day: 'numeric' });
+// en-GB abbreviates September as "Sept"; en-US keeps every month at three letters.
+const dayMonth = `${date.getDate()} ${date.toLocaleDateString('en-US', { month: 'short' })}`;
 
 const formatted = format === 'short'
   ? `${year} – ${dayMonth}`
-  : date.toLocaleDateString('en-GB', { year: 'numeric', month: 'short', day: 'numeric' });
+  : `${dayMonth} ${year}`;
 
 const iso = date.toISOString();
 ---
