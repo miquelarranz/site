@@ -1,101 +1,82 @@
 import { getCollection } from 'astro:content';
 import type { APIContext } from 'astro';
-import satori from 'satori';
+import satori, { type Font } from 'satori';
 import { Resvg } from '@resvg/resvg-js';
 import fs from 'node:fs';
 import path from 'node:path';
 
-// Load font for satori (Inter as fallback; we'll use a system font approach)
-let fontData: ArrayBuffer | null = null;
-function getFont(): ArrayBuffer {
-  if (fontData) return fontData;
-  // Try to use a bundled font from node_modules if available
-  const possible = [
-    path.join(process.cwd(), 'node_modules/@fontsource/inter/files/inter-latin-400-normal.woff'),
-    path.join(process.cwd(), 'node_modules/@fontsource/inter/files/inter-latin-600-normal.woff'),
-  ];
-  for (const p of possible) {
-    if (fs.existsSync(p)) {
-      fontData = fs.readFileSync(p).buffer as ArrayBuffer;
-      return fontData;
-    }
-  }
-  throw new Error('No font found for OG image generation. Run: npm install @fontsource/inter');
+// Satori cannot read WOFF2, the only format in the site's font package, so the
+// images use the WOFF files of an older release, installed under an alias.
+const fontDir = path.join(process.cwd(), 'node_modules/@fontsource/atkinson-hyperlegible-next-woff/files');
+
+// A missing file throws, which fails the build.
+function loadFont(subset: 'latin' | 'latin-ext', weight: 400 | 600): Font {
+  return {
+    // One family per subset: satori falls back to the next family for missing glyphs.
+    name: subset,
+    data: fs.readFileSync(path.join(fontDir, `atkinson-hyperlegible-next-${subset}-${weight}-normal.woff`)),
+    weight,
+    style: 'normal',
+  };
+}
+
+let fonts: Font[] | null = null;
+function getFonts(): Font[] {
+  fonts ??= (['latin', 'latin-ext'] as const).flatMap((subset) => [loadFont(subset, 400), loadFont(subset, 600)]);
+  return fonts;
+}
+
+// Light theme tokens from src/styles/global.css
+const bg = '#ededeb';
+const text = '#1d1d1b';
+const muted = '#585855';
+const accent = '#1e6b43';
+
+function div(style: Record<string, string | number>, children: unknown) {
+  return { type: 'div', props: { style, children } };
+}
+
+// Cuts text off with an ellipsis after `lines` lines, so it stays inside the image.
+function clamp(lines: number) {
+  return { display: 'block', lineClamp: lines, wordBreak: 'break-word' };
 }
 
 function ogHtml(title: string, description: string) {
-  return {
-    type: 'div',
-    props: {
-      style: {
-        width: '1200px',
-        height: '630px',
-        display: 'flex',
-        flexDirection: 'column',
-        justifyContent: 'flex-end',
-        padding: '64px',
-        background: '#fcfbf8',
-        fontFamily: 'Inter',
-      },
-      children: [
-        {
-          type: 'div',
-          props: {
-            style: {
-              fontSize: '14px',
-              letterSpacing: '0.08em',
-              textTransform: 'uppercase',
-              color: '#6b6862',
-              marginBottom: '24px',
-              fontWeight: '400',
-            },
-            children: 'miquelarranz.com',
-          },
-        },
-        {
-          type: 'div',
-          props: {
-            style: {
-              fontSize: title.length > 50 ? '40px' : '52px',
-              fontWeight: '600',
-              color: '#1b1a17',
-              lineHeight: '1.2',
-              letterSpacing: '-0.02em',
-              marginBottom: '20px',
-              maxWidth: '900px',
-            },
-            children: title,
-          },
-        },
-        {
-          type: 'div',
-          props: {
-            style: {
-              fontSize: '22px',
-              color: '#6b6862',
-              lineHeight: '1.5',
-              maxWidth: '800px',
-            },
-            children: description,
-          },
-        },
-        {
-          type: 'div',
-          props: {
-            style: {
-              position: 'absolute',
-              top: '64px',
-              right: '64px',
-              width: '8px',
-              height: '8px',
-              borderRadius: '50%',
-              background: '#9a5b34',
-            },
-          },
-        },
-      ],
+  return div(
+    {
+      width: '1200px',
+      height: '630px',
+      display: 'flex',
+      flexDirection: 'column',
+      justifyContent: 'space-between',
+      padding: '72px',
+      background: bg,
+      color: text,
+      fontFamily: 'latin, latin-ext',
     },
-  };
+    [
+      div({ fontSize: '28px' }, 'Miquel Arranz'),
+      div({ display: 'flex', flexDirection: 'column' }, [
+        div(
+          {
+            ...clamp(3),
+            // Smaller for long titles, so three lines and the description still fit.
+            fontSize: title.length > 60 ? '54px' : '66px',
+            fontWeight: 600,
+            lineHeight: 1.1,
+            letterSpacing: '-0.02em',
+            maxWidth: '980px',
+          },
+          title,
+        ),
+        div(
+          { ...clamp(3), fontSize: '28px', color: muted, lineHeight: 1.65, marginTop: '22px', maxWidth: '920px' },
+          description,
+        ),
+      ]),
+      div({ fontSize: '24px', color: accent }, 'miquelarranz.com'),
+    ],
+  );
 }
 
 export async function getStaticPaths() {
@@ -109,19 +90,10 @@ export async function getStaticPaths() {
 export async function GET({ props }: APIContext) {
   const { title, description } = props as { title: string; description: string };
 
-  let font: ArrayBuffer;
-  try {
-    font = getFont();
-  } catch {
-    // Fallback: return a simple 1x1 transparent PNG so build doesn't fail
-    const fallback = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64');
-    return new Response(fallback, { headers: { 'Content-Type': 'image/png' } });
-  }
-
   const svg = await satori(ogHtml(title, description) as Parameters<typeof satori>[0], {
     width: 1200,
     height: 630,
-    fonts: [{ name: 'Inter', data: font, weight: 400, style: 'normal' }],
+    fonts: getFonts(),
   });
 
   const resvg = new Resvg(svg, { fitTo: { mode: 'width', value: 1200 } });
