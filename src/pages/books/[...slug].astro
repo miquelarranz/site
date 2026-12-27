@@ -1,0 +1,20 @@
+---
+import { render } from 'astro:content';
+import BookLayout from '../../layouts/BookLayout.astro';
+import { listBooks } from '../../lib/books';
+
+export async function getStaticPaths() {
+  const books = await listBooks();
+  return books.map((book) => ({
+    params: { slug: book.id },
+    props: { book },
+  }));
+}
+
+const { book } = Astro.props;
+const { Content } = await render(book);
+---
+
+<BookLayout book={book}>
+  <Content />
+</BookLayout>
