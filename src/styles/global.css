@@ -163,13 +163,19 @@ button:focus-visible {
 .plain:focus-visible { color: var(--color-accent); text-decoration: none; }
 
 /* ── Site header and footer ────────────────────────────────── */
-.site-header { font-size: 16px; }
+.site-header { font-size: 16px; padding-top: 1.75rem; }
+.site-bar { display: flex; flex-wrap: wrap; align-items: center; column-gap: 24px; }
+.site-name { margin-right: auto; }
 .site-nav { display: flex; align-items: center; gap: 24px; }
+.site-main { padding-block: 2.5rem 3rem; }
 .site-footer { font-size: 14px; color: var(--color-muted); }
 
+/* Phones: name and theme toggle on the first row, links on the second. */
 @media (max-width: 40rem) {
-  .site-header { font-size: 15px; }
-  .site-nav { gap: 14px; }
+  .site-header { font-size: 15px; padding-top: 22px; }
+  .site-nav { order: 1; flex-basis: 100%; gap: 22px; margin-top: 10px; }
+  .site-nav a { padding-block: 4px; }
+  .site-main { padding-top: 30px; }
 }
 
 .post-heading { font-size: 38px; margin-bottom: 12px; }
