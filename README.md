@@ -25,6 +25,27 @@ Your content here.
 - `draft: true` — visible in dev, excluded from production build
 - `tags: ["engineering", "teams"]` — stored but no tag pages yet
 
+## How to add a book
+
+Create `src/content/books/your-slug.mdx`. Start from `example-book.mdx`:
+
+```mdx
+---
+title: "Book title"
+authors: ["Author name"]
+verdict: "One-line verdict."
+finishedDate: 2026-09-05
+learnings:
+  - "First thing you took from it."
+tags: ["leadership"]
+draft: true
+---
+
+Your notes here.
+```
+
+All fields except `tags` and `draft` are required, and the build fails naming the one that is missing. Write `finishedDate` without quotes. `draft: true` works as it does for posts. Pages and feeds list books with `listBooks()` from `src/lib/books.ts`, newest finished first. No page shows books yet.
+
 ## Development
 
 ```bash
