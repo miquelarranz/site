@@ -200,6 +200,8 @@ button:focus-visible {
 @media (max-width: 40rem) {
   .book-heading { font-size: 26px; }
   .book-learnings li { grid-template-columns: 24px minmax(0, 1fr); }
+  /* Two-digit numbers need the wider column. */
+  .book-learnings:has(li:nth-child(10)) li { grid-template-columns: 32px minmax(0, 1fr); }
 }
 
 /* 404 and subscribe result pages */
