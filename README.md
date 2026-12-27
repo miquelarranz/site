@@ -33,7 +33,6 @@ Your content here.
 ---
 title: "Book title"
 authors: ["Author name"]
-verdict: "One-line verdict."
 finishedDate: 2026-09-05
 learnings:
   - "First thing you took from it."
@@ -51,8 +50,7 @@ Your review here.
 | Field | Required | What it is |
 | --- | --- | --- |
 | `title` | yes | Book title. |
-| `authors` | yes | List of names, at least one. |
-| `verdict` | yes | One-line verdict. Also the book page's description for search and link previews. |
+| `authors` | yes | List of names, at least one. Also the book page's description for search and link previews. |
 | `finishedDate` | yes | Date you finished the book, as `YYYY-MM-DD` without quotes. Books are listed newest first. |
 | `learnings` | yes | List of takeaways, at least one. |
 | `tags` | no | List of words. Stored but no tag pages yet. |

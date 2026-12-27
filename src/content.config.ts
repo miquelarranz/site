@@ -21,7 +21,6 @@ const books = defineCollection({
   schema: z.object({
     title: z.string(),
     authors: z.array(z.string()).min(1),
-    verdict: z.string(),
     // Not coerced: an empty value would silently become 1 January 1970.
     finishedDate: z.date(),
     learnings: z.array(z.string()).default([]),
