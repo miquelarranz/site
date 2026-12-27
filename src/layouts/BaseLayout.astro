@@ -1,6 +1,7 @@
 ---
 import BaseHead from '../components/BaseHead.astro';
 import ThemeToggle from '../components/ThemeToggle.astro';
+import { listBooks } from '../lib/books';
 import '../styles/global.css';
 
 interface Props {
@@ -16,8 +17,12 @@ const { title, description, ogImage, type, pubDate, wide } = Astro.props;
 const currentPath = Astro.url.pathname;
 const wideStyle = wide ? 'max-width:calc(1120px + 3rem);' : '';
 
+// The books section stays hidden until it has something to show.
+const hasBooks = (await listBooks()).length > 0;
+
 const navLinks = [
   { href: '/', label: 'writing' },
+  ...(hasBooks ? [{ href: '/books', label: 'books' }] : []),
   { href: '/projects', label: 'projects' },
   { href: '/now', label: 'now' },
 ];
