@@ -52,6 +52,7 @@ There is no lint or test script.
 
 - `/`: home, post list
 - `/writing`: all posts; `/writing/<slug>`: one post (`src/content/posts/<slug>.mdx`)
+- `/books`: book list; `/books/<slug>`: one book (`src/content/books/<slug>.mdx`). With no published book, the production build redirects `/books` to `/` and has no book pages, so use `dev` to see the `example-book` draft
 - `/now`, `/404` (any unknown URL), `/subscribe/check-email`, `/subscribe/confirmed`, `/subscribe/error`
 - `/rss.xml`, `/og/<slug>.png` (OG image per post)
 

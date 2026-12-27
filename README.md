@@ -27,7 +27,7 @@ Your content here.
 
 ## How to add a book
 
-Create `src/content/books/your-slug.mdx`. Start from `example-book.mdx`:
+1. Create `src/content/books/your-slug.mdx`. The file name is the URL: `/books/your-slug`. Start from `example-book.mdx`:
 
 ```mdx
 ---
@@ -41,10 +41,28 @@ tags: ["leadership"]
 draft: true
 ---
 
-Your notes here.
+Your review here.
 ```
 
-All fields except `tags` and `draft` are required, and the build fails naming the one that is missing. Write `finishedDate` without quotes. `draft: true` works as it does for posts. Pages and feeds list books with `listBooks()` from `src/lib/books.ts`, newest finished first. Each book has its own page at `/books/<slug>`. The text below the frontmatter is the review; leave it empty and the page has no "Review" section. The RSS feed includes published books (`by <authors>` as the description, `finishedDate` as the date).
+2. Preview it with `npm run dev`, which shows drafts.
+
+3. To publish, set `draft: false` (or delete the line), run `git add . && git commit -m "book: your title"` and push to `main`.
+
+| Field | Required | What it is |
+| --- | --- | --- |
+| `title` | yes | Book title. |
+| `authors` | yes | List of names, at least one. |
+| `verdict` | yes | One-line verdict. Also the book page's description for search and link previews. |
+| `finishedDate` | yes | Date you finished the book, as `YYYY-MM-DD` without quotes. Books are listed newest first. |
+| `learnings` | yes | List of takeaways, at least one. |
+| `tags` | no | List of words. Stored but no tag pages yet. |
+| `draft` | no | `true` shows the book in dev and leaves it out of the production build. Defaults to `false`. |
+
+The build fails naming any required field that is missing. The text below the frontmatter is the review; leave it empty and the book page has no "Review" section. Pages and feeds list books with `listBooks()` from `src/lib/books.ts`. The RSS feed includes published books (`by <authors>` as the description, `finishedDate` as the date).
+
+**Books send no newsletter email.** The `Newsletter draft` GitHub Action only looks at new files in `src/content/posts/`.
+
+**Until the first book is published, the books section (the `/books` page and its header link) stays hidden in production.** `/books` redirects to the home page and is left out of the sitemap. The section appears with the first non-draft book.
 
 ## Development
 
