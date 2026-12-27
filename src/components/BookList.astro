@@ -7,6 +7,9 @@ interface Props {
 }
 
 const { books } = Astro.props;
+
+// "A", "A and B", "A, B and C".
+const names = new Intl.ListFormat('en-GB');
 ---
 
 <ul style="list-style:none;padding:0;margin:0;">
@@ -17,7 +20,11 @@ const { books } = Astro.props;
         class="plain row"
       >
         <FormattedDate date={book.data.finishedDate} />
-        <span class="title">{book.data.title}</span>
+        <span class="text">
+          <span class="title">{book.data.title}</span>
+          <span class="authors">{names.format(book.data.authors)}</span>
+          <span class="verdict">{book.data.verdict}</span>
+        </span>
       </a>
     </li>
   ))}
@@ -32,11 +39,15 @@ const { books } = Astro.props;
     align-items: baseline;
     padding: 14px 0;
   }
+  .text { overflow-wrap: anywhere; }
+  .title, .authors, .verdict { display: block; }
   .title { line-height: 1.45; }
+  .authors { font-size: 15px; color: var(--color-muted); }
+  .verdict { font-size: 16px; line-height: 1.5; margin-top: 4px; }
 
   /* Phones: the date sits above its title. */
   @media (max-width: 40rem) {
     .row { display: block; }
-    .row :global(time), .title { display: block; }
+    .row :global(time) { display: block; }
   }
 </style>
