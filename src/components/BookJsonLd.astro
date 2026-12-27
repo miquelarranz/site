@@ -1,0 +1,27 @@
+---
+interface Props {
+  title: string;
+  authors: string[];
+}
+
+const { title, authors } = Astro.props;
+const siteUrl = Astro.site ?? new URL('https://miquelarranz.com');
+
+// No reviewRating: books are not scored.
+const review = {
+  '@context': 'https://schema.org',
+  '@type': 'Review',
+  url: Astro.url.href,
+  author: { '@type': 'Person', name: 'Miquel Arranz', url: siteUrl.href },
+  itemReviewed: {
+    '@type': 'Book',
+    name: title,
+    author: authors.map((name) => ({ '@type': 'Person', name })),
+  },
+};
+
+// Escape "<" so no value can close the script tag.
+const json = JSON.stringify(review).replace(/</g, '\\u003c');
+---
+
+<script is:inline type="application/ld+json" set:html={json} />
