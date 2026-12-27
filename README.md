@@ -44,7 +44,7 @@ draft: true
 Your notes here.
 ```
 
-All fields except `tags` and `draft` are required, and the build fails naming the one that is missing. Write `finishedDate` without quotes. `draft: true` works as it does for posts. Pages and feeds list books with `listBooks()` from `src/lib/books.ts`, newest finished first. Each book has its own page at `/books/<slug>`. The text below the frontmatter is the review; leave it empty and the page has no "Review" section.
+All fields except `tags` and `draft` are required, and the build fails naming the one that is missing. Write `finishedDate` without quotes. `draft: true` works as it does for posts. Pages and feeds list books with `listBooks()` from `src/lib/books.ts`, newest finished first. Each book has its own page at `/books/<slug>`. The text below the frontmatter is the review; leave it empty and the page has no "Review" section. The RSS feed includes published books (`by <authors>` as the description, `finishedDate` as the date).
 
 ## Development
 
