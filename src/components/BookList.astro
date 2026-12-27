@@ -1,5 +1,4 @@
 ---
-import FormattedDate from './FormattedDate.astro';
 import type { CollectionEntry } from 'astro:content';
 
 interface Props {
@@ -19,35 +18,20 @@ const names = new Intl.ListFormat('en-GB');
         href={`/books/${book.id}`}
         class="plain row"
       >
-        <FormattedDate date={book.data.finishedDate} />
-        <span class="text">
-          <span class="title">{book.data.title}</span>
-          <span class="authors">{names.format(book.data.authors)}</span>
-          <span class="verdict">{book.data.verdict}</span>
-        </span>
+        <span class="title">{book.data.title}</span>
+        <span class="authors">{names.format(book.data.authors)}</span>
       </a>
     </li>
   ))}
 </ul>
 
 <style>
-  /* A fixed date column, so every title starts at the same position. */
   .row {
-    display: grid;
-    grid-template-columns: 128px minmax(0, 1fr);
-    column-gap: 18px;
-    align-items: baseline;
+    display: block;
     padding: 14px 0;
+    overflow-wrap: anywhere;
   }
-  .text { overflow-wrap: anywhere; }
-  .title, .authors, .verdict { display: block; }
+  .title, .authors { display: block; }
   .title { line-height: 1.45; }
   .authors { font-size: 15px; color: var(--color-muted); }
-  .verdict { font-size: 16px; line-height: 1.5; margin-top: 4px; }
-
-  /* Phones: the date sits above its title. */
-  @media (max-width: 40rem) {
-    .row { display: block; }
-    .row :global(time) { display: block; }
-  }
 </style>
