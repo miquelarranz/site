@@ -186,8 +186,10 @@ button:focus-visible {
 /* Book page */
 .book-back { display: inline-block; font-size: 15px; margin-bottom: 18px; }
 .book-heading { font-size: 31px; margin-bottom: 8px; overflow-wrap: break-word; }
+.book-verdict { font-size: 21px; line-height: 1.5; margin-bottom: 40px; overflow-wrap: break-word; }
 @media (max-width: 40rem) {
   .book-heading { font-size: 26px; }
+  .book-verdict { font-size: 19px; }
 }
 
 /* 404 and subscribe result pages */
