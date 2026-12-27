@@ -56,7 +56,7 @@ Your review here.
 | `tags` | no | List of words. Stored but no tag pages yet. |
 | `draft` | no | `true` shows the book in dev and leaves it out of the production build. Defaults to `false`. |
 
-The build fails naming any required field that is missing. The text below the frontmatter is the review; leave it empty and the book page has no "Review" section. Pages and feeds list books with `listBooks()` from `src/lib/books.ts`. The RSS feed includes published books (`by <authors>` as the description, `finishedDate` as the date).
+The build fails naming any required field that is missing. The text below the frontmatter is the review; leave it empty and the book page has no "Review" section. Pages and feeds list books with `listBooks()` from `src/lib/books.ts`. Each book page links to the older and newer book by `finishedDate`. The RSS feed includes published books (`by <authors>` as the description, `finishedDate` as the date).
 
 **Books send no newsletter email.** The `Newsletter draft` GitHub Action only looks at new files in `src/content/posts/`.
 
