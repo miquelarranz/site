@@ -1,0 +1,31 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import BookList from '../../components/BookList.astro';
+import { listBooks } from '../../lib/books';
+
+const books = await listBooks();
+const intro = 'Technical books I have read, and what I took from each one.';
+---
+
+<BaseLayout
+  title="Books"
+  description={intro}
+>
+  <h1 class="books-heading">Books</h1>
+  <p style="color:var(--color-muted);margin-bottom:36px;">{intro}</p>
+  {books.length > 0 && (
+    <section>
+      <h2 class="label">
+        Read
+      </h2>
+      <BookList books={books} />
+    </section>
+  )}
+</BaseLayout>
+
+<style>
+  .books-heading { font-size: 31px; margin-bottom: 12px; }
+  @media (max-width: 40rem) {
+    .books-heading { font-size: 26px; }
+  }
+</style>
