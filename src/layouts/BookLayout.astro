@@ -18,7 +18,7 @@ const body = book.body ?? '';
 const hasReview = body.replace(/\{\/\*[\s\S]*?\*\/\}/g, '').trim() !== '';
 ---
 
-<BaseLayout title={title} description={authors.join(', ')} type="article">
+<BaseLayout title={title} description={authors.join(', ')} ogImage={`/og/books/${book.id}.png`} type="article">
   <article>
     <BookHeader title={title} authors={authors} />
 
