@@ -50,7 +50,7 @@ Your review here.
 | Field | Required | What it is |
 | --- | --- | --- |
 | `title` | yes | Book title. |
-| `authors` | yes | List of names, at least one. Also the book page's description for search and link previews. |
+| `authors` | yes | List of names, at least one. Also the book page's description for search and link previews, and shown under the title on its preview image. |
 | `finishedDate` | yes | Date you finished the book, as `YYYY-MM-DD` without quotes. Books are listed newest first. |
 | `learnings` | yes | List of takeaways, at least one. |
 | `tags` | no | List of words. Stored but no tag pages yet. |

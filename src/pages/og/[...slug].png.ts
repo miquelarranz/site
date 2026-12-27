@@ -4,6 +4,7 @@ import satori, { type Font } from 'satori';
 import { Resvg } from '@resvg/resvg-js';
 import fs from 'node:fs';
 import path from 'node:path';
+import { listBooks } from '../../lib/books';
 
 // Satori cannot read WOFF2, the only format in the site's font package, so the
 // images use the WOFF files of an older release, installed under an alias.
@@ -81,10 +82,18 @@ function ogHtml(title: string, description: string) {
 
 export async function getStaticPaths() {
   const posts = await getCollection('posts', ({ data }) => !data.draft);
-  return posts.map((post) => ({
-    params: { slug: post.id },
-    props: { title: post.data.title, description: post.data.description },
-  }));
+  // Books show their authors where posts show the description.
+  const books = await listBooks();
+  return [
+    ...posts.map((post) => ({
+      params: { slug: post.id },
+      props: { title: post.data.title, description: post.data.description },
+    })),
+    ...books.map((book) => ({
+      params: { slug: `books/${book.id}` },
+      props: { title: book.data.title, description: book.data.authors.join(', ') },
+    })),
+  ];
 }
 
 export async function GET({ props }: APIContext) {
