@@ -37,11 +37,11 @@ const navLinks = [
   <body style="display:flex;flex-direction:column;min-height:100dvh;padding-bottom:52px;">
     <a href="#main" class="skip-link">Skip to content</a>
 
-    <header class="site-header" style="padding-block:1.75rem 0;">
-      <div class="container" style={`display:flex;align-items:baseline;justify-content:space-between;gap:1rem;flex-wrap:wrap;${wideStyle}`}>
+    <header class="site-header">
+      <div class="container site-bar" style={wideStyle || undefined}>
         <a
           href="/"
-          class="plain"
+          class="plain site-name"
         >
           Miquel Arranz
         </a>
@@ -58,12 +58,12 @@ const navLinks = [
               </a>
             );
           })}
-          <ThemeToggle />
         </nav>
+        <ThemeToggle />
       </div>
     </header>
 
-    <main id="main" style="flex:1;padding-block:2.5rem 3rem;">
+    <main id="main" class="site-main" style="flex:1;">
       <div class="container" style={wideStyle || undefined}>
         <slot />
       </div>
