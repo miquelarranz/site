@@ -4,6 +4,12 @@ import BookList from '../../components/BookList.astro';
 import { listBooks } from '../../lib/books';
 
 const books = await listBooks();
+
+// The section stays hidden on the live site until a book is published.
+// 301 gives the static redirect page no delay (302 waits 2 seconds).
+if (import.meta.env.PROD && books.length === 0) {
+  return Astro.redirect('/', 301);
+}
 const intro = 'Technical books I have read, and what I took from each one.';
 ---
 
