@@ -16,4 +16,18 @@ const posts = defineCollection({
   }),
 });
 
-export const collections = { posts };
+const books = defineCollection({
+  loader: glob({ pattern: '**/*.mdx', base: './src/content/books' }),
+  schema: z.object({
+    title: z.string(),
+    authors: z.array(z.string()).min(1),
+    verdict: z.string(),
+    // Not coerced: an empty value would silently become 1 January 1970.
+    finishedDate: z.date(),
+    learnings: z.array(z.string()).min(1),
+    tags: z.array(z.string()).optional(),
+    draft: z.boolean().default(false),
+  }),
+});
+
+export const collections = { posts, books };
