@@ -24,7 +24,7 @@ const books = defineCollection({
     verdict: z.string(),
     // Not coerced: an empty value would silently become 1 January 1970.
     finishedDate: z.date(),
-    learnings: z.array(z.string()).min(1),
+    learnings: z.array(z.string()).default([]),
     tags: z.array(z.string()).optional(),
     draft: z.boolean().default(false),
   }),

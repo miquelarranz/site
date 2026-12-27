@@ -2,6 +2,7 @@
 import type { CollectionEntry } from 'astro:content';
 import BaseLayout from './BaseLayout.astro';
 import BookHeader from '../components/BookHeader.astro';
+import BookLearnings from '../components/BookLearnings.astro';
 import BookReview from '../components/BookReview.astro';
 import { readingMinutes } from '../lib/reading-time';
 
@@ -10,7 +11,7 @@ interface Props {
 }
 
 const { book } = Astro.props;
-const { title, authors, verdict, finishedDate } = book.data;
+const { title, authors, verdict, finishedDate, learnings } = book.data;
 const body = book.body ?? '';
 
 // A body holding only MDX comments has no review to show.
@@ -25,6 +26,8 @@ const hasReview = body.replace(/\{\/\*[\s\S]*?\*\/\}/g, '').trim() !== '';
       finishedDate={finishedDate}
       minutes={readingMinutes(body)}
     />
+
+    {learnings.length > 0 && <BookLearnings learnings={learnings} />}
 
     {hasReview && (
       <BookReview>
