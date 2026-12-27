@@ -1,0 +1,42 @@
+---
+import FormattedDate from './FormattedDate.astro';
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  books: CollectionEntry<'books'>[];
+}
+
+const { books } = Astro.props;
+---
+
+<ul style="list-style:none;padding:0;margin:0;">
+  {books.map((book) => (
+    <li>
+      <a
+        href={`/books/${book.id}`}
+        class="plain row"
+      >
+        <FormattedDate date={book.data.finishedDate} />
+        <span class="title">{book.data.title}</span>
+      </a>
+    </li>
+  ))}
+</ul>
+
+<style>
+  /* A fixed date column, so every title starts at the same position. */
+  .row {
+    display: grid;
+    grid-template-columns: 128px minmax(0, 1fr);
+    column-gap: 18px;
+    align-items: baseline;
+    padding: 14px 0;
+  }
+  .title { line-height: 1.45; }
+
+  /* Phones: the date sits above its title. */
+  @media (max-width: 40rem) {
+    .row { display: block; }
+    .row :global(time), .title { display: block; }
+  }
+</style>
