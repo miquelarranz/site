@@ -206,9 +206,9 @@ button:focus-visible {
   border-top: 1px solid var(--color-rule);
   font-size: 16px;
 }
-.book-nav a { min-width: 0; overflow-wrap: break-word; }
-/* Stays on the right when there is no older book. */
-.book-nav-newer { margin-left: auto; text-align: right; }
+/* Equal halves, so a long title never squeezes a short one; a lone link takes the whole row. */
+.book-nav a { flex: 1 1 0; min-width: 0; overflow-wrap: break-word; }
+.book-nav-newer { text-align: right; }
 .book-nav-direction { display: block; font-size: 13px; color: var(--color-muted); }
 .book-nav-title { display: block; line-height: 1.4; }
 @media (max-width: 40rem) {
