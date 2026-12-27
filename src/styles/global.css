@@ -186,8 +186,22 @@ button:focus-visible {
 /* Book page */
 .book-back { display: inline-block; font-size: 15px; margin-bottom: 18px; }
 .book-heading { font-size: 31px; margin-bottom: 8px; overflow-wrap: break-word; }
+.book-learnings-title { line-height: 1.65; }
+.book-learnings { list-style: none; margin: 0; padding: 0; border-bottom: 1px solid var(--color-rule); }
+.book-learnings li {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr);
+  padding-block: 14px;
+  border-top: 1px solid var(--color-rule);
+  line-height: 1.55;
+  overflow-wrap: break-word;
+}
+.book-learnings-number { color: var(--color-muted); font-variant-numeric: tabular-nums; }
 @media (max-width: 40rem) {
   .book-heading { font-size: 26px; }
+  .book-learnings li { grid-template-columns: 24px minmax(0, 1fr); }
+  /* Two-digit numbers need the wider column. */
+  .book-learnings:has(li:nth-child(10)) li { grid-template-columns: 32px minmax(0, 1fr); }
 }
 
 /* 404 and subscribe result pages */

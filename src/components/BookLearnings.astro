@@ -1,0 +1,20 @@
+---
+interface Props {
+  learnings: string[];
+}
+
+const { learnings } = Astro.props;
+---
+
+<section>
+  <h2 class="label book-learnings-title">What I took from it</h2>
+  {/* role="list": Safari drops list semantics when the markers are removed. */}
+  <ol class="book-learnings" role="list">
+    {learnings.map((learning, i) => (
+      <li>
+        <span class="book-learnings-number" aria-hidden="true">{i + 1}</span>
+        <span>{learning}</span>
+      </li>
+    ))}
+  </ol>
+</section>
