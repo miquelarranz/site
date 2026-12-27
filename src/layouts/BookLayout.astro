@@ -1,0 +1,35 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import BaseLayout from './BaseLayout.astro';
+import BookHeader from '../components/BookHeader.astro';
+import BookReview from '../components/BookReview.astro';
+import { readingMinutes } from '../lib/reading-time';
+
+interface Props {
+  book: CollectionEntry<'books'>;
+}
+
+const { book } = Astro.props;
+const { title, authors, verdict, finishedDate } = book.data;
+const body = book.body ?? '';
+
+// A body holding only MDX comments has no review to show.
+const hasReview = body.replace(/\{\/\*[\s\S]*?\*\/\}/g, '').trim() !== '';
+---
+
+<BaseLayout title={title} description={verdict} type="article">
+  <article>
+    <BookHeader
+      title={title}
+      authors={authors}
+      finishedDate={finishedDate}
+      minutes={readingMinutes(body)}
+    />
+
+    {hasReview && (
+      <BookReview>
+        <slot />
+      </BookReview>
+    )}
+  </article>
+</BaseLayout>

@@ -1,0 +1,26 @@
+---
+interface Props {
+  title: string;
+  authors: string[];
+  finishedDate: Date;
+  minutes: number;
+}
+
+const { title, authors, finishedDate, minutes } = Astro.props;
+
+// Frontmatter dates are midnight UTC; format in UTC so the month never shifts.
+const monthRead = finishedDate.toLocaleDateString('en-US', {
+  month: 'long',
+  year: 'numeric',
+  timeZone: 'UTC',
+});
+---
+
+<header style="margin-bottom:28px;">
+  <a href="/books" class="book-back">← All books</a>
+  <h1 class="book-heading">{title}</h1>
+  <p style="margin:0;color:var(--color-muted);">{authors.join(', ')}</p>
+  <p class="meta" style="margin:2px 0 0;">
+    Read <time datetime={finishedDate.toISOString().slice(0, 7)}>{monthRead}</time> · {minutes} min read
+  </p>
+</header>
