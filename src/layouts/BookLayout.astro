@@ -4,6 +4,7 @@ import BaseLayout from './BaseLayout.astro';
 import BookHeader from '../components/BookHeader.astro';
 import BookLearnings from '../components/BookLearnings.astro';
 import BookReview from '../components/BookReview.astro';
+import BookNav from '../components/BookNav.astro';
 
 interface Props {
   book: CollectionEntry<'books'>;
@@ -29,4 +30,6 @@ const hasReview = body.replace(/\{\/\*[\s\S]*?\*\/\}/g, '').trim() !== '';
       </BookReview>
     )}
   </article>
+
+  <BookNav slug={book.id} />
 </BaseLayout>

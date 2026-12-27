@@ -1,0 +1,32 @@
+---
+import { listBooks } from '../lib/books';
+
+interface Props {
+  slug: string;
+}
+
+const { slug } = Astro.props;
+
+// Newest finished first, so the older neighbour comes after this book.
+const books = await listBooks();
+const idx = books.findIndex((b) => b.id === slug);
+const older = books[idx + 1];
+const newer = books[idx - 1];
+---
+
+{(older || newer) && (
+  <nav aria-label="Book navigation" class="book-nav">
+    {older && (
+      <a href={`/books/${older.id}`} class="plain">
+        <span class="book-nav-direction">← Older</span>
+        <span class="book-nav-title">{older.data.title}</span>
+      </a>
+    )}
+    {newer && (
+      <a href={`/books/${newer.id}`} class="plain book-nav-newer">
+        <span class="book-nav-direction">Newer →</span>
+        <span class="book-nav-title">{newer.data.title}</span>
+      </a>
+    )}
+  </nav>
+)}

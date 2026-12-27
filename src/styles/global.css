@@ -197,6 +197,20 @@ button:focus-visible {
   overflow-wrap: break-word;
 }
 .book-learnings-number { color: var(--color-muted); font-variant-numeric: tabular-nums; }
+.book-nav {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 56px;
+  padding-top: 24px;
+  border-top: 1px solid var(--color-rule);
+  font-size: 16px;
+}
+.book-nav a { min-width: 0; overflow-wrap: break-word; }
+/* Stays on the right when there is no older book. */
+.book-nav-newer { margin-left: auto; text-align: right; }
+.book-nav-direction { display: block; font-size: 13px; color: var(--color-muted); }
+.book-nav-title { display: block; line-height: 1.4; }
 @media (max-width: 40rem) {
   .book-heading { font-size: 26px; }
   .book-learnings li { grid-template-columns: 24px minmax(0, 1fr); }
